@@ -1,0 +1,111 @@
+/* POCO F3 GT (ares) touch: FocalTech FT3658U on SPI6, from the 4.14 device tree */
+#include <dt-bindings/interrupt-controller/irq.h>
+#include <dt-bindings/interrupt-controller/arm-gic.h>
+#include <dt-bindings/spmi/spmi.h>
+#include <dt-bindings/pinctrl/mt6885-pinfunc.h>
+
+
+/*TOUCH begin*/
+/ {
+	touch_avdd_i2c_vreg: touch_avdd_i2c_vreg {
+		compatible = "regulator-fixed";
+		regulator-min-microvolt = <1800000>;
+		regulator-max-microvolt = <1800000>;
+		regulator-name = "touch_avdd_i2c_vreg";
+		enable-active-high;
+		gpio = <&pio 27 0>;
+	};
+};
+
+&pio {
+	ts_reset_active: ts_reset_active {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO20__FUNC_GPIO20>;
+			output-high;
+		};
+	 };
+
+	ts_int_active: ts_int_active {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO21__FUNC_GPIO21>;
+			input-enable;
+		};
+	 };
+
+	ts_reset_suspend: ts_reset_suspend {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO20__FUNC_GPIO20>;
+			slew-rate = <1>;
+			bias-pull-down;
+		};
+	 };
+
+	ts_int_suspend: ts_int_suspend {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO21__FUNC_GPIO21>;
+			slew-rate = <1>;
+			bias-pull-down;
+		};
+	 };
+
+	ts_release: ts_release {
+		pins_cmd0_dat {
+			pinmux = <PINMUX_GPIO20__FUNC_GPIO20>;
+			slew-rate = <1>;
+			bias-pull-up;
+		};
+		pins_cmd1_dat {
+			pinmux = <PINMUX_GPIO21__FUNC_GPIO21>;
+			slew-rate = <1>;
+			bias-disable;
+		};
+	};
+
+	ts_spi_mode: ts_spimode {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO0__FUNC_SPI6_CLK>,
+					 <PINMUX_GPIO1__FUNC_SPI6_CSB>,
+					 <PINMUX_GPIO2__FUNC_SPI6_MI>,
+					 <PINMUX_GPIO3__FUNC_SPI6_MO>;
+			drive-strength = <2>;
+		};
+	 };
+};
+
+&mt_pmic_vmch_ldo_reg {
+	regulator-boot-on;
+	regulator-min-microvolt = <3000000>;
+	regulator-max-microvolt = <3300000>;
+};
+
+&spi6 {
+	status = "okay";
+	#address-cells = <1>;
+	#size-cells = <0>;
+	focaltech@0 {
+		status = "ok";
+		compatible = "focaltech,fts";
+		reg = <0x0>;
+		spi-max-frequency = <6000000>;
+		interrupt-parent = <&pio>;
+		interrupts = <21 IRQ_TYPE_EDGE_FALLING 21 0>;
+		pinctrl-names = "pmx_ts_active", "pmx_ts_suspend", "pmx_ts_release",
+						"ft3658u_spi_mode";
+		pinctrl-0 = <&ts_int_active &ts_reset_active>;
+		pinctrl-1 = <&ts_int_suspend &ts_reset_suspend>;
+		pinctrl-2 = <&ts_release>;
+		pinctrl-3 = <&ts_spi_mode>;
+		vdd-supply = <&mt_pmic_vmch_ldo_reg>;
+		vcc_i2c-supply = <&touch_avdd_i2c_vreg>;
+		focaltech,reset-gpio = <&pio 20 0x00>;
+		focaltech,irq-gpio = <&pio 21 0x2008>;
+		focaltech,max-touch-number = <10>;
+		focaltech,display-coords = <0 0 17280 38400>;
+		focaltech,open-min = <4000>;
+		focaltech,touch-range-array = <1 5 10 15 20>;
+		focaltech,touch-def-array = <3 3 3 3>;
+		focaltech,touch-expert-array = <10 10 10 10
+						20 20 15 10
+						20 20 20 10>;
+	};
+};

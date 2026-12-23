@@ -43,3 +43,12 @@ jobs:
           mk -j"$(nproc)" modules_prepare
           mk -j"$(nproc)" mediatek/mt6893.dtb mediatek/ares.dtbo
           mk -j"$(nproc)" M="$D/drivers/gpu/drm/panel" panel-k10-42-02-0a-dsc-cmd.o
+      - name: Touch driver
+        working-directory: kernel
+        run: |
+          set -x
+          D="$GITHUB_WORKSPACE/devmods"
+          export ARCH=arm64 LLVM=1
+          T="$D/drivers/input/touchscreen/focaltech_ares"
+          objs=$(cd "$T" && ls *.c focaltech_flash/focaltech_upgrade_ft3658u.c | sed 's/c$/o/' | sort -u)
+          make -k -j"$(nproc)" O="$GITHUB_WORKSPACE/out" KCONFIG_EXT_PREFIX="$D/" DEVICE_MODULES_PATH="$D" M="$T" $objs

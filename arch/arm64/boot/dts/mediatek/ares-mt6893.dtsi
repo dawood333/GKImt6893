@@ -3,7 +3,7 @@ this file is only for attribution of ares
 */
 /* ares: bring-up copy of agate-mt6893.dtsi, only the panel is adapted. Do not flash. */
 #include "xiaomi-mt6893-common.dtsi"
-#include "k11st_touch.dtsi"
+#include "ares_touch.dtsi"
 #include "agate_mt6893_camera.dtsi"
 #include <dt-bindings/phy/phy.h>
 
