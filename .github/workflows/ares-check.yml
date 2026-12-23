@@ -1,0 +1,44 @@
+name: ares compile check
+on:
+  push:
+    branches: [ares]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: kernel
+      - uses: actions/checkout@v4
+        with:
+          repository: dawood333/android_kernel_xiaomi_mt6893-device-modules
+          ref: ares
+          path: devmods
+      - name: Tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang lld llvm flex bison libssl-dev libelf-dev bc
+      - name: Config, device trees, panel driver
+        working-directory: kernel
+        run: |
+          set -ex
+          D="$GITHUB_WORKSPACE/devmods"
+          OUT="$GITHUB_WORKSPACE/out"
+          export ARCH=arm64 LLVM=1
+          mk() { make O="$OUT" KCONFIG_EXT_PREFIX="$D/" DEVICE_MODULES_PATH="$D" "$@"; }
+          scripts/kconfig/merge_config.sh -m -O "$GITHUB_WORKSPACE" \
+            arch/arm64/configs/gki_defconfig \
+            "$D/kernel/configs/mgk_64_k612.config" \
+            "$D/kernel/configs/mt6893_overlay.config" \
+            arch/arm64/configs/vendor/ares.config
+          mkdir -p "$OUT"
+          cp "$GITHUB_WORKSPACE/.config" "$OUT/"
+          mk olddefconfig
+          grep -E 'DRM_PANEL_K10_42|DRM_MEDIATEK_V2|AGATE_CHARGER' "$OUT/.config"
+          mk -j"$(nproc)" modules_prepare
+          mk -j"$(nproc)" mediatek/mt6893.dtb mediatek/ares.dtbo
+          mk -j"$(nproc)" M="$D" drivers/gpu/drm/panel/panel-k10-42-02-0a-dsc-cmd.o
