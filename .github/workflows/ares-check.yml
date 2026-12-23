@@ -42,4 +42,4 @@ jobs:
           grep -E 'DRM_PANEL_K10_42|DRM_MEDIATEK_V2|AGATE_CHARGER' "$OUT/.config"
           mk -j"$(nproc)" modules_prepare
           mk -j"$(nproc)" mediatek/mt6893.dtb mediatek/ares.dtbo
-          mk -j"$(nproc)" M="$D" drivers/gpu/drm/panel/panel-k10-42-02-0a-dsc-cmd.o
+          mk -j"$(nproc)" M="$D/drivers/gpu/drm/panel" panel-k10-42-02-0a-dsc-cmd.o
