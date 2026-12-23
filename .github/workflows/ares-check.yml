@@ -29,6 +29,7 @@ jobs:
           D="$GITHUB_WORKSPACE/devmods"
           OUT="$GITHUB_WORKSPACE/out"
           export ARCH=arm64 LLVM=1
+          export DEVCIE_MODULES_INCLUDE='-I$(DEVICE_MODULES_PATH)/include'
           mk() { make O="$OUT" KCONFIG_EXT_PREFIX="$D/" DEVICE_MODULES_PATH="$D" "$@"; }
           scripts/kconfig/merge_config.sh -m -O "$GITHUB_WORKSPACE" \
             arch/arm64/configs/gki_defconfig \
