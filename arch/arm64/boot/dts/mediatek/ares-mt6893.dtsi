@@ -1,0 +1,1022 @@
+/*
+this file is only for attribution of ares
+*/
+/* ares: bring-up copy of agate-mt6893.dtsi, only the panel is adapted. Do not flash. */
+#include "xiaomi-mt6893-common.dtsi"
+#include "k11st_touch.dtsi"
+#include "agate_mt6893_camera.dtsi"
+#include <dt-bindings/phy/phy.h>
+
+&odm {
+	thermal_message: thermal-message {
+		board-sensor = "VIRTUAL-SENSOR";
+	};
+};
+
+&lk_charger {
+	max_charger_voltage = <14500000>;
+
+	/* charging current */
+	usb_charger_current = <500000>;
+	ac_charger_current = <1500000>;
+	ac_charger_input_current = <1500000>;
+	non_std_ac_charger_current = <1000000>;
+	charging_host_charger_current = <1500000>;
+	ta_ac_charger_current = <1500000>;
+	pd_charger_current = <1500000>;
+
+	/* battery temperature protection */
+	temp_t4_threshold = <60>;
+	temp_t3_threshold = <0>;
+	temp_t1_threshold = <(-10)>;
+};
+
+&mt_charger {
+	battery-67w;
+};
+
+&charger {
+	algorithm_name = "SwitchCharging2";
+
+	battery_cv = <4460000>;
+
+	/* vote */
+	enable_vote;
+	enable_cv_step;
+	step_a = <4050000>;
+	step_b = <4150000>;
+	step_c = <4350000>;
+	step_d = <4450000>;
+	current_a = <9000000>;
+	current_b = <7350000>;
+	current_c = <6370000>;
+	current_d = <4900000>;
+	current_max = <12400000>;
+	step_hy_down_a = <150000>;
+	step_hy_down_b = <150000>;
+	step_hy_down_c = <150000>;
+	step_hy_down_d = <150000>;
+
+	/* ffc */
+	enable_ffc;
+	non_ffc_ieoc = <200000>;
+	non_ffc_cv = <4450000>;
+	ffc_ieoc = <1127000>;
+	ffc_ieoc_b = <1421000>;
+	ffc_cv = <4490000>;
+
+	enable_sw_jeita;
+	/* sw jeita */
+	jeita_temp_above_t4_cv = <4100000>;
+	jeita_temp_t3_to_t4_cv = <4100000>;
+	jeita_temp_t2_to_t3_cv = <4450000>;
+	jeita_temp_t1p5_to_t2_cv = <4450000>;
+	jeita_temp_t1_to_t1p5_cv = <4450000>;
+	jeita_temp_t0_to_t1_cv = <4450000>;
+	jeita_temp_tn1_to_t0_cv_a = <4200000>;
+	jeita_temp_tn1_to_t0_cv_b = <4450000>;
+	jeita_temp_below_t0_cv = <4200000>;
+	temp_t4_thres = <60>;
+	temp_t4_thres_minus_x_degree = <58>;
+	temp_t3_thres = <48>;
+	temp_t3_thres_minus_x_degree = <47>;
+	temp_t2_thres = <15>;
+	temp_t2_thres_plus_x_degree = <17>;
+	temp_t1p5_thres = <10>;
+	temp_t1p5_thres_plus_x_degree = <11>;
+	temp_t1_thres = <5>;
+	temp_t1_thres_plus_x_degree = <6>;
+	temp_t0_thres = <0>;
+	temp_t0_thres_plus_x_degree = <1>;
+	temp_tn1_thres = <(-10)>;
+	temp_tn1_thres_plus_x_degree = <(-9)>;
+	temp_neg_10_thres = <(-10)>;
+	temp_t3_to_t4_fcc = <2450000>;
+	temp_t2_to_t3_fcc = <12400000>;
+	temp_t1p5_to_t2_fcc = <5880000>;
+	temp_t1_to_t1p5_fcc = <3430000>;
+	temp_t0_to_t1_fcc = <2450000>;
+	temp_tn1_to_t0_fcc_a = <1000000>;
+	temp_tn1_to_t0_fcc_b = <735000>;
+	/* battery temperature protection */
+	enable_min_charge_temp;
+	min_charge_temp = <0>;
+	min_charge_temp_plus_x_degree = <2>;
+	max_charge_temp = <60>;
+	max_charge_temp_minus_x_degree = <58>;
+
+	qcom,thermal-mitigation-dcp
+		= <1600000 1600000 1600000 1600000 1600000 1600000 1600000
+		1600000 1600000 1600000 1600000 1600000 1500000 1400000
+		1200000 1000000>;
+	qcom,thermal-mitigation-qc3p5
+		= <4500000 4200000 4000000 3800000 3600000 3400000 3200000
+		3100000 3000000 2800000 2600000 2400000 2200000 2000000
+		1000000 700000>;
+	qcom,thermal-mitigation-qc3
+		= <3500000 3500000 3500000 3400000 3300000 3300000 3200000
+		3100000 3000000 2800000 2600000 2400000 2200000 2000000
+		1000000 700000>;
+	qcom,thermal-mitigation-qc3-classb
+		= <5400000 5100000 4700000 4300000 4000000 3600000 3400000
+		3400000 3400000 3200000 2500000 2200000 2000000 1300000
+		1000000 700000>;
+	qcom,thermal-mitigation-qc2
+		= <1500000 1500000 1500000 1500000 1500000 1500000 1400000
+		1300000 1200000 1100000 1000000 900000 800000 700000
+		600000 500000>;
+	qcom,thermal-mitigation-pd-base
+		= <12400000 11000000 9700000 8800000 8000000 7500000 7000000
+		6800000 6500000 6000000 5000000 4000000 3000000 2000000
+		1000000 500000>;
+
+	/* enable_pe_plus; */
+	/* enable_pe_2; */
+	bc12_charger = <1>;
+
+	charging_host_charger_current = <1500000>;
+	/* common */
+	max_charger_voltage = <14500000>;
+	min_charger_voltage = <4500000>;
+
+	/* dynamic mivr */
+	min_charger_voltage_1 = <4400000>;
+	min_charger_voltage_2 = <4200000>;
+	max_dmivr_charger_current = <1400000>;
+
+	/* xiaomi pps */
+	xm_pps_single_charger_input_current = <3000000>;
+	xm_pps_single_charger_current = <6000000>;
+	xm_pps_dual_charger_input_current = <3000000>;
+	xm_pps_dual_charger_chg1_current = <500000>;
+	xm_pps_dual_charger_chg2_current = <2500000>;
+	xm_pps_max_vbus = <12000000>;
+	xm_pps_max_ibus = <3000000>;
+	xm_pps_single_charger_current_non_verified_pps = <4800000>;
+
+	/* PD */
+	pd_vbus_upper_bound = <9000000>;
+	ac_charger_input_current = <1800000>;
+	/* float charger */
+	non_std_ac_charger_current = <1000000>;
+	/* default ac charger charge current */
+	ac_charger_current = <2000000>;
+
+	use_xmusb350_do_apsd;
+
+	/* distinguish 67w and 120w*/
+	battery_67w;
+};
+
+&mt6360_pmu {
+	chg {
+		cv = <4450000>;			/* uA */
+		ieoc = <200000>;		/* uA */
+		ircmp_resistor = <0>;		/* uohm */
+		ircmp_vclamp = <0>;		/* uV */
+		en_te = <1>;
+		en_eoc = <1>;
+	};
+	core {
+		sda_sizesel = <3>;
+		sda_drvsrsel = <1>;
+	};
+};
+
+&bat_gm30 {
+	DISABLE_MTKBATTERY = <(1)>;
+	use-ti-gauge;
+	battery-67w;
+};
+
+&pio {
+	// bq25970-master
+	bq2597x_master_int_default: bq2597x_master_int_default {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO16__FUNC_GPIO16>;
+			slew-rate = <0>;
+			bias-pull-up;
+		};
+	};
+
+	bq2597x_master_int_suspend: bq2597x_master_int_suspend {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO16__FUNC_GPIO16>;
+			slew-rate = <0>;
+			bias-pull-up;
+		};
+	};
+
+	// bq25970-slave
+	bq2597x_slave_int_default: bq2597x_slave_int_default {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO19__FUNC_GPIO19>;
+			slew-rate = <0>;
+			bias-pull-up;
+		};
+	};
+
+	bq2597x_slave_int_suspend: bq2597x_slave_int_suspend {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO19__FUNC_GPIO19>;
+			slew-rate = <0>;
+			bias-pull-up;
+		};
+	};
+
+	/* xmusb350 */
+	xmusb350_int_normal: xmusb350_int_normal {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO110__FUNC_GPIO110>;
+			slew-rate = <0>;
+			bias-pull-up;
+			input-enable;
+		};
+	};
+
+	xmusb350_int_isp: xmusb350_int_isp {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO110__FUNC_GPIO110>;
+			slew-rate = <0>;
+			bias-pull-up;
+			input-enable;
+		};
+	};
+
+	xmusb350_rst_normal: xmusb350_rst_normal {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO28__FUNC_GPIO28>;
+			slew-rate = <1>;
+			bias-disable;
+			output-low;
+		};
+	};
+
+	xmusb350_rst_isp: xmusb350_rst_isp {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO28__FUNC_GPIO28>;
+			slew-rate = <1>;
+			bias-disable;
+			output-low;
+		};
+	};
+
+	xmusb350_sda_normal: xmusb350_sda_normal {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO205__FUNC_SDA0>;
+			slew-rate = <0>;
+			bias-pull-up = <MTK_PULL_SET_RSEL_011>;
+			input-enable;
+		};
+	};
+
+	xmusb350_sda_isp: xmusb350_sda_isp {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO205__FUNC_GPIO205>;
+			slew-rate = <1>;
+			bias-disable;
+			output-low;
+		};
+	};
+
+	xmusb350_scl_normal: xmusb350_scl_normal {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO204__FUNC_SCL0>;
+			slew-rate = <0>;
+			bias-pull-up = <MTK_PULL_SET_RSEL_011>;
+			input-enable;
+		};
+	};
+
+	xmusb350_scl_isp: xmusb350_scl_isp {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO204__FUNC_GPIO204>;
+			slew-rate = <1>;
+			bias-disable;
+			output-low;
+		};
+	};
+};
+
+&i2c0 {
+	#address-cells = <1>;
+	#size-cells = <0>;
+	/* before p0.1 lot1 */
+	clock-frequency = <100000>;
+	bq27z561_i2c0@55 {
+		compatible = "ti,bq27z561_i2c0";
+		reg = <0x55>;
+		bq,ignore-digest-debug;
+		bq,charge-full-design = <5000000>;
+		bq,recharge-voltage   = <4380>;
+		bq,battery-67w;
+		bq,shutdown-delay-enable;
+		bq,soc_decimal_rate = <
+			0  38
+			10 35
+			20 33
+			30 33
+			40 33
+			50 33
+			60 33
+			70 30
+			80 25
+			90 20
+			95 10 >;
+		bq,cold_thermal_seq = <
+			1      0  100 1700
+			2  (-300)   0 1000 >;
+	};
+	xmusb350-charger@35 {
+		compatible = "xm,xmusb350-charger";
+		reg = <0x35>;
+		interrupt-parent = <&pio>;
+		interrupts = <110 IRQ_TYPE_EDGE_FALLING 110 0>;
+		pinctrl-names = "xmusb350_normal", "xmusb350_isp";
+		pinctrl-0 = <&xmusb350_rst_normal &xmusb350_sda_normal &xmusb350_scl_normal>;
+		pinctrl-1 = <&xmusb350_rst_isp &xmusb350_sda_isp &xmusb350_scl_isp>;
+		xm,xmusb350_rst_gpio = <&pio 28 0x00>;
+		xm,xmusb350_sda_gpio = <&pio 205 0x00>;
+		xm,xmusb350_scl_gpio = <&pio 204 0x00>;
+		mi,connect_therm = <&pio 29 0x00>;
+
+		charger_name = "secondary_chg";
+		alias_name  = "xmusb350";
+		en_bc12;
+		en_hvdcp;
+		en_intb;
+		en_sleep;
+		/* D+/D- switch through the USB2 PHY, as the 6.12 charger drivers do */
+		phys = <&u2port0 PHY_TYPE_USB2>;
+		phy-names = "usb2-phy";
+		usb = <&ssusb>;
+	};
+};
+
+&i2c9 {
+	#address-cells = <1>;
+	#size-cells = <0>;
+	clock-frequency = <400000>;
+	/* after p0.1 lot1 */
+	bq27z561_i2c9: bq27z561_i2c9@55 {
+		compatible = "ti,bq27z561_i2c9";
+		reg = <0x55>;
+		bq,ignore-digest-debug;
+		bq,charge-full-design = <5000000>;
+		bq,recharge-voltage   = <4380>;
+		bq,shutdown-delay-enable;
+		bq,battery-67w;
+		bq,soc_decimal_rate = <
+			0  38
+			10 35
+			20 33
+			30 33
+			40 33
+			50 33
+			60 33
+			70 30
+			80 25
+			90 20
+			95 10 >;
+		bq,cold_thermal_seq = <
+			1      0  100 1700
+			2  (-300)   0 1000 >;
+	};
+};
+
+&i2c11 {
+	#address-cells = <1>;
+	#size-cells = <0>;
+	clock-frequency = <400000>;
+
+        bq2597x-master@65 {
+                compatible = "ti,bq2597x-master";
+                reg = <0x65>;
+                interrupt-parent = <&pio>;
+                interrupts = <16 IRQ_TYPE_EDGE_FALLING 16 0>;
+                pinctrl-names = "bq2597x_master_irq";
+                pinctrl-0 = <&bq2597x_master_int_default &bq2597x_master_int_suspend>;
+
+                charger_name = "tertiary_chg";
+
+                //ti,bq2597x,bat-ovp-disable;
+                ti,bq2597x,bat-ovp-alarm-disable;
+                //ti,bq2597x,bat-ocp-disable;
+                //ti,bq2597x,bat-ocp-alarm-disable;
+                ti,bq2597x,bat-ucp-alarm-disable;
+                ti,bq2597x,bat-ucp-disable;
+
+                //ti,bq2597x,bus-ovp-alarm-disable;
+                //ti,bq2597x,bus-ocp-disable;
+                //ti,bq2597x,bus-ocp-alarm-disable;
+                ti,bq2597x,bat-therm-disable;
+                ti,bq2597x,bus-therm-disable;
+                ti,bq2597x,die-therm-disable;
+
+		ti,bq2597x,bat-ovp-threshold = <4650>;
+		ti,bq2597x,bat-ovp-alarm-threshold = <4625>;
+                ti,bq2597x,bat-ocp-threshold = <7000>;
+                ti,bq2597x,bat-ocp-alarm-threshold = <6000>;
+
+		ti,bq2597x,bus-ovp-threshold = <12000>;
+		ti,bq2597x,bus-ovp-alarm-threshold = <11000>;
+                //ti,bq2597x,bus-ocp-threshold = <2200>;
+                //ti,bq2597x,bus-ocp-alarm-threshold = <2000>;
+                ti,bq2597x,bus-ocp-threshold = <3750>;
+                ti,bq2597x,bus-ocp-alarm-threshold = <3500>;
+
+                //ti,bq2597x,bat-ucp-alarm-threshold = <2000>;
+
+                ti,bq2597x,bat-therm-threshold = <0x15>;//4.1%
+                ti,bq2597x,bus-therm-threshold = <0x15>;//4.1%
+                ti,bq2597x,die-therm-threshold = <145>;
+
+                ti,bq2597x,ac-ovp-threshold = <14>;
+                sc8551,ac-ovp-threshold = <13>;
+
+                //ti,bq2597x,sense-resistor-mohm = <5>;
+		sc8551,bypass-enable;
+		sc8551a,dual-stdalone-scheme;
+        };
+	bq2597x-slave@66 {
+		compatible = "ti,bq2597x-slave";
+		reg = <0x66>;
+		interrupt-parent = <&pio>;
+		interrupts = <19 IRQ_TYPE_EDGE_FALLING 19 0>;
+		pinctrl-names = "bq2597x_slave_irq";
+		pinctrl-0 = <&bq2597x_slave_int_default &bq2597x_slave_int_suspend>;
+
+		charger_name = "quaternary_chg";
+
+		//ti,bq2597x,bat-ovp-disable;
+		ti,bq2597x,bat-ovp-alarm-disable;
+		//ti,bq2597x,bat-ocp-disable;
+		//ti,bq2597x,bat-ocp-alarm-disable;
+		ti,bq2597x,bat-ucp-alarm-disable;
+		ti,bq2597x,bat-ucp-disable;
+
+		//ti,bq2597x,bus-ovp-alarm-disable;
+		//ti,bq2597x,bus-ocp-disable;
+		//ti,bq2597x,bus-ocp-alarm-disable;
+		ti,bq2597x,bat-therm-disable;
+		ti,bq2597x,bus-therm-disable;
+		ti,bq2597x,die-therm-disable;
+
+		ti,bq2597x,bat-ovp-threshold = <4650>;
+		ti,bq2597x,bat-ovp-alarm-threshold = <4625>;
+		ti,bq2597x,bat-ocp-threshold = <7000>;
+		ti,bq2597x,bat-ocp-alarm-threshold = <6000>;
+
+		ti,bq2597x,bus-ovp-threshold = <12000>;
+		ti,bq2597x,bus-ovp-alarm-threshold = <11000>;
+		//ti,bq2597x,bus-ocp-threshold = <2200>;
+		//ti,bq2597x,bus-ocp-alarm-threshold = <2000>;
+		ti,bq2597x,bus-ocp-threshold = <3750>;
+		ti,bq2597x,bus-ocp-alarm-threshold = <3500>;
+
+		//ti,bq2597x,bat-ucp-alarm-threshold = <2000>;
+
+		ti,bq2597x,bat-therm-threshold = <0x15>;//4.1%
+		ti,bq2597x,bus-therm-threshold = <0x15>;//4.1%
+		ti,bq2597x,die-therm-threshold = <145>;
+
+		ti,bq2597x,ac-ovp-threshold = <14>;
+		sc8551,ac-ovp-threshold = <13>;
+
+		//ti,bq2597x,sense-resistor-mohm = <5>;
+		sc8551,bypass-enable;
+		sc8551a,dual-stdalone-scheme;
+	};
+
+	ln8000-master@5B {
+		compatible = "lionsemi,ln8000-master";
+		reg = <0x5B>;
+		/* bank <bit-idx> <flags: active-low> */
+		interrupt-parent = <&pio>;
+		interrupts = <16 IRQ_TYPE_EDGE_FALLING 16 0>;
+		pinctrl-names = "bq2597x_master_irq";
+		pinctrl-0 = <&bq2597x_master_int_default &bq2597x_master_int_suspend>;
+
+		charger_name = "tertiary_chg";
+
+		/* device configuration */
+		ln8000_charger,bat-ovp-threshold = <4660>;
+		ln8000_charger,bat-ovp-alarm-threshold = <4625>;
+		ln8000_charger,bus-ovp-threshold = <13000>;
+		ln8000_charger,bus-ovp-alarm-threshold = <11000>;
+		ln8000_charger,bus-ocp-threshold = <3750>;
+		ln8000_charger,bus-ocp-alarm-threshold = <3500>;
+		ln8000_charger,ntc-alarm-cfg  = <226>;
+		/* protection enable/disable flags
+		 *   vbat-ovp-disable
+		 *   vbat-reg-disable
+		 *   iin-ocp-disable
+		 *   iin-reg-disable
+		 *   tbus-mon-disable
+		 *   tbat-mon-disable
+		 *   tdie-prot-disable
+		 *   tdie-reg-disable
+		 *   revcurr-prot-disable
+		 */
+		ln8000_charger,tdie-prot-disable;
+		ln8000_charger,tbus-mon-disable;
+		ln8000_charger,tbat-mon-disable;
+		ln8000_charger,iin-ocp-disable;
+		ln8000_charger,iin-reg-disable;
+		ln8000_charger,tdie-reg-disable;
+		ln8000_charger,vbat-reg-disable;
+	};
+
+	ln8000-slave@51 {
+		compatible = "lionsemi,ln8000-slave";
+		reg = <0x51>;
+		interrupt-parent = <&pio>;
+		interrupts = <19 IRQ_TYPE_EDGE_FALLING 19 0>;
+		pinctrl-names = "bq2597x_slave_irq";
+		pinctrl-0 = <&bq2597x_slave_int_default &bq2597x_slave_int_suspend>;
+
+		charger_name = "quaternary_chg";
+
+		/* device configuration */
+		ln8000_charger,bat-ovp-threshold = <4660>;
+		ln8000_charger,bat-ovp-alarm-threshold = <4625>;
+		ln8000_charger,bus-ovp-threshold = <13000>;
+		ln8000_charger,bus-ovp-alarm-threshold = <11000>;
+		ln8000_charger,bus-ocp-threshold = <3750>;
+		ln8000_charger,bus-ocp-alarm-threshold = <3500>;
+		ln8000_charger,ntc-alarm-cfg  = <226>;
+		/* protection enable/disable flags
+		 *   vbat-ovp-disable
+		 *   vbat-reg-disable
+		 *   iin-ocp-disable
+		 *   iin-reg-disable
+		 *   tbus-mon-disable
+		 *   tbat-mon-disable
+		 *   tdie-prot-disable
+		 *   tdie-reg-disable
+		 *   revcurr-prot-disable
+		 */
+		ln8000_charger,tdie-prot-disable;
+		ln8000_charger,tbus-mon-disable;
+		ln8000_charger,tbat-mon-disable;
+		ln8000_charger,iin-ocp-disable;
+		ln8000_charger,iin-reg-disable;
+		ln8000_charger,tdie-reg-disable;
+		ln8000_charger,vbat-reg-disable;
+	};
+};
+
+&cp_qc30 {
+	compatible = "xiaomi,cp-qc30";
+	status = "okay";
+	mi,qc3-bat-volt-max = <4480>;
+	mi,qc3-bat-curr-max = <3600>;
+	mi,qc3-bus-volt-max = <12000>;
+	mi,qc3-bus-curr-max = <2100>;
+	mi,qc3-non-ffc-bat-volt-max = <4450>;
+
+	mi,qc3-27w-bat-curr-max = <5400>;
+	mi,qc3-27w-bus-curr-max = <2450>;
+	mi,qc3p-bat-curr-max = <4500>;
+	mi,qc3p-bus-curr-max = <2250>;
+	mi,cp-sec-enable;
+};
+
+&usbpd_pm {
+	compatible = "xiaomi,usbpd-pm";
+	status = "okay";
+	mi,pd-bat-volt-max = <4480>;
+	mi,pd-bat-curr-max = <12400>;
+	mi,pd-bus-volt-max = <12000>;
+	mi,pd-bus-curr-max = <6200>;
+	mi,pd-non-ffc-bat-volt-max = <4450>;
+	mi,cp-sec-enable;
+	battery-67w;
+	mi,pd-power-max = <67>; /*charge power max : 67W */
+};
+
+&usb0phy {
+	/*
+	 * Values of the stock dtbo (MIUI build). The 4.14 source had only
+	 * u2_enhance 2 / u2_discth 11; the shipped dtbo carries these five.
+	 */
+	usb_phy_tuning {
+		compatible = "mediatek,phy_tuning";
+		u2_enhance  = <3>;
+		u2_discth  = <15>;
+		u2_intr_cal = <18>;
+		u2_term_ref = <6>;
+		u2_vrt_ref = <6>;
+	};
+};
+
+//WL2866D start
+&i2c4 {
+	#address-cells = <1>;
+	#size-cells = <0>;
+	wl2866d1_pm:willsemi,ldo@28 {
+		compatible = "willsemi,wl2866d1";
+		reg = <0x28>;/*slave address*/
+		index = <0>;
+
+		wl2866d1_dvdd1:on,wl2866d1@0{
+			offset = /bits/ 16 <0x0000>;
+			regulator-name ="wl2866d-dvdd1";
+			regulator-min-microvolt = <600000>;
+			regulator-max-microvolt = <1800000>;
+			min-dropout-voltage = <80000>;
+			iout_ua = <500000>;
+			init-voltage = <1050000>;
+		};
+
+		wl2866d1_dvdd2:on,wl2866d1@1{
+			offset = /bits/ 16 <0x0001>;
+			regulator-name ="wl2866d-dvdd2";
+			regulator-min-microvolt = <600000>;
+			regulator-max-microvolt = <1800000>;
+			min-dropout-voltage = <80000>;
+			iout_ua = <500000>;
+			init-voltage = <1260000>;
+		};
+
+		wl2866d1_avdd1:on,wl2866d1@2{
+			offset = /bits/ 16 <0x0002>;
+			regulator-name ="wl2866d-avdd1";
+			regulator-min-microvolt = <1200000>;
+			regulator-max-microvolt = <4300000>;
+			min-dropout-voltage = <90000>;
+			iout_ua = <300000>;
+			init-voltage = <2800000>;
+		};
+
+		wl2866d1_avdd2:on,wl2866d1@3{
+			offset = /bits/ 16 <0x0003>;
+			regulator-name ="wl2866d-avdd2";
+			regulator-min-microvolt = <1200000>;
+			regulator-max-microvolt = <4300000>;
+			min-dropout-voltage = <90000>;
+			iout_ua = <300000>;
+			init-voltage = <2800000>;
+		};
+	};
+};
+
+&odm {
+	testing-mode {
+		compatible = "modem,testing-mode";
+		status-gpio = <&pio 56 0>;
+		debounce-time = <30>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&test_mode_irq56>;
+	};
+};
+&pio {
+	test_mode_irq56: test_mode_irq56 {
+                pins_cmd_dat {
+			pinmux = <PINMUX_GPIO56__FUNC_GPIO56>;
+			drive-strength = <2>;
+			bias-disable;
+			input-enable;
+		};
+	};
+};
+
+//WL2866D end
+&mt6315_6_regulator {
+	interrupts = <18 IRQ_TYPE_LEVEL_HIGH 1 0>;
+};
+&msdc0 {
+	status = "disabled";
+};
+
+&msdc1 {
+	status = "disabled";
+};
+/* DISPSYS GPIO standardization */
+&pio {
+	mtkfb_pins_lcm_err_flag: lcm_err_flag {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO132__FUNC_GPIO132>;
+			slew-rate = <0>;
+			bias-disable;
+		};
+	};
+};
+
+&mtkfb {
+	pinctrl-names = "lcm_rst_out1_gpio", "lcm_rst_out0_gpio",
+		"mode_te_te", "err_flag_init";
+	pinctrl-0 = <&mtkfb_pins_lcm_rst_out1_gpio>;
+	pinctrl-1 = <&mtkfb_pins_lcm_rst_out0_gpio>;
+	pinctrl-2 = <&mtkfb_pins_lcm_dsi_te>;
+	pinctrl-3 = <&mtkfb_pins_lcm_err_flag>;
+	status = "okay";
+};
+
+&dispsys_config {
+	pinctrl-names =
+		"lcm_rst_out1_gpio", "lcm_rst_out0_gpio",
+		"mode_te_te", "err_flag_init";
+	pinctrl-0 = <&mtkfb_pins_lcm_rst_out1_gpio>;
+	pinctrl-1 = <&mtkfb_pins_lcm_rst_out0_gpio>;
+	pinctrl-2 = <&mtkfb_pins_lcm_dsi_te>;
+	pinctrl-3 = <&mtkfb_pins_lcm_err_flag>;
+	status = "okay";
+};
+/* DISPSYS GPIO standardization end */
+
+&dsi0 {
+	status = "okay";
+	#address-cells = <1>;
+	#size-cells = <0>;
+	panel1@0 {
+		compatible = "k10_42_02_0a_dsc_cmd,lcm";
+		reg = <0>;
+		te-gpios = <&pio 41 0>;
+		reset-gpios = <&pio 42 0>;
+		dvdd-supply = <&wl2866d1_dvdd2>;
+		//Set rising edge trigging and make sure the interrupt is not reenabled after the hardirq handler finished.
+		mi,esd-err-irq-gpio = <&pio 132 0x2002>;
+		pinctrl-names = "default";
+		vddi-supply = <&mt6359p_vm18_reg>;
+		vci-supply = <&mt6359p_vibr_reg>;
+		port {
+			panel_in: endpoint {
+				remote-endpoint = <&dsi_out>;
+			};
+		};
+	};
+	ports {
+		port {
+			dsi_out: endpoint {
+				remote-endpoint = <&panel_in>;
+			};
+		};
+	};
+};
+
+
+/*
+ * The agate SSPM firmware is the 4.14 one (QoS 2.0, stock dtb: "mediatek,qos-2.0" with
+ * only the 0x11bb00 SRAM). It has no QoS share SRAM, so tell mtk_qos to use the
+ * legacy v1 layout instead of failing on the missing second reg.
+ */
+&qos {
+	legacy-support-v1;
+};
+
+/*
+ * Secure video path on GenieZone MTEE, as in 4.14 (CONFIG_MTK_SEC_VIDEO_PATH_SUPPORT and
+ * CONFIG_MTK_SVP_ON_MTEE_SUPPORT; the agate GZ firmware registered MTEE_SVP and MTEE_WFD).
+ * The 6.12 trusted memory driver looks these nodes up by name, as in the MTK board dts
+ * files; without them it skips the SVP and WFD regions. The board also enables the
+ * matching dma-buf heaps (mtk_svp_region, mtk_wfd_region), which mt6893.dtsi leaves
+ * disabled. The SVP region is the 4.14 size: 384 MB plus the 128 MB PROT region fill the
+ * 512 MB SSMR CMA area (the 6.12 mt6893.dtsi has 256 MB, about 20 4K frames).
+ */
+&mtee_svp {
+	MTEE {
+		compatible = "mediatek,mtk_svp_on_mtee_support";
+	};
+
+	SecureVideoPath {
+		compatible = "mediatek,mtk_sec_video_path_support";
+	};
+};
+
+&memory_ssmr_features {
+	svp-region-based-size = <0 0x18000000>;
+};
+
+&mtkheap_region_svp {
+	status = "okay";
+};
+
+&mtkheap_region_wfd {
+	status = "okay";
+};
+
+/* NFC (ST21NFC on i2c6) and the ST54H secure element on SPI5 */
+&{/} {
+	nfc: nfc {
+		compatible = "mediatek,nfc-gpio-v2";
+		gpio-rst = <10>;
+		gpio-rst-std = <&pio 10 0x0>;
+		gpio-irq = <11>;
+		gpio-irq-std = <&pio 11 0x0>;
+	};
+};
+
+&pio {
+	nfc_default: nfc_default {
+	};
+
+	nfc_int_active: nfc_int_active {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO11__FUNC_GPIO11>;
+			slew-rate = <0>;
+			drive-strength = <MTK_DRIVE_2mA>;
+			bias-pull-up;
+		};
+	};
+
+	nfc_int_suspend: nfc_int_suspend {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO11__FUNC_GPIO11>;
+			slew-rate = <0>;
+			drive-strength = <MTK_DRIVE_2mA>;
+			bias-pull-up;
+		};
+	};
+
+	nfc_enable_active: nfc_enable_active {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO10__FUNC_GPIO10>;
+			slew-rate = <1>;
+			output-high;
+			drive-strength = <MTK_DRIVE_2mA>;
+			bias-pull-up = <MTK_PUPD_SET_R1R0_11>;
+		};
+	};
+
+	nfc_enable_suspend: nfc_enable_suspend {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO10__FUNC_GPIO10>;
+			slew-rate = <1>;
+			drive-strength = <MTK_DRIVE_2mA>;
+			bias-disable;
+		};
+	};
+};
+
+/*
+ * The 6.12 driver switches each SPI5 pin of the secure element on its own.
+ * As with the two states of the 4.14 driver, CSB and MO become pulled down
+ * GPIO inputs while the secure element is off, and CLK and MI stay on SPI5,
+ * where the bootloader puts them.
+ */
+&pio {
+	st54spi_csb: st54spi_csb {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO37__FUNC_SPI5_A_CSB>;
+			bias-disable;
+		};
+	};
+
+	st54spi_csb_idle: st54spi_csb_idle {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO37__FUNC_GPIO37>;
+			input-enable;
+			bias-pull-down;
+		};
+	};
+
+	st54spi_clk: st54spi_clk {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO36__FUNC_SPI5_A_CLK>;
+		};
+	};
+
+	st54spi_mi: st54spi_mi {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO38__FUNC_SPI5_A_MI>;
+		};
+	};
+
+	st54spi_mo: st54spi_mo {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO39__FUNC_SPI5_A_MO>;
+			bias-disable;
+		};
+	};
+
+	st54spi_mo_idle: st54spi_mo_idle {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO39__FUNC_GPIO39>;
+			input-enable;
+			bias-pull-down;
+		};
+	};
+};
+
+/* ST54H secure element on SPI5 */
+&spi5 {
+	#address-cells = <1>;
+	#size-cells = <0>;
+	st54spi@0 {
+		compatible = "st,st54spi";
+		reg = <0>;
+		spi-max-frequency = <5000000>;
+		/* gpio used as SE_PWR_REQ or SE_nRESET */
+		gpio-power_nreset = <13>;
+		gpio-power_nreset-std = <&pio 13 0x0>;
+		/* Power management mode: none, ST54H (default), ST54J */
+		power_mode = "ST54H";
+		pinctrl-names = "pinctrl_nfc_spi_csb", "pinctrl_nfc_spi_clk",
+				"pinctrl_nfc_spi_mi", "pinctrl_nfc_spi_mo",
+				"pinctrl_nfc_spi_csb_idle", "pinctrl_nfc_spi_clk_idle",
+				"pinctrl_nfc_spi_mi_idle", "pinctrl_nfc_spi_mo_idle";
+		pinctrl-0 = <&st54spi_csb>;
+		pinctrl-1 = <&st54spi_clk>;
+		pinctrl-2 = <&st54spi_mi>;
+		pinctrl-3 = <&st54spi_mo>;
+		pinctrl-4 = <&st54spi_csb_idle>;
+		pinctrl-5 = <&st54spi_clk>;
+		pinctrl-6 = <&st54spi_mi>;
+		pinctrl-7 = <&st54spi_mo_idle>;
+		status = "okay";
+	};
+};
+
+/*
+ * Volume up is keypad key 0 and volume down is key 1, as in the stock
+ * dtbo (mediatek,kpd-hw-init-map). The power key and the PMIC home key
+ * (also volume up) come from the mt6359keys node of the stock dtbo.
+ */
+&keypad {
+	mediatek,hw-init-map = <115 114 0 0 0 0 0 0 0 0 0 0 0
+				0 0 0 0 0 0 0 0 0 0 0 0 0 0
+				0 0 0 0 0 0 0 0 0 0 0 0 0 0
+				0 0 0 0 0 0 0 0 0 0 0 0 0 0
+				0 0 0 0 0 0 0 0 0 0 0 0 0 0
+				0 0 0>;
+};
+
+/*
+ * Audio 1.8 V. The stock DT describes it as a fixed regulator, so the stock
+ * kernel can never switch it off; keep it on until the audio drivers claim it.
+ */
+&mt6359p_vaud18_reg {
+	regulator-always-on;
+};
+
+/* MT6360 LDO1 (VMC) is always-on in the stock DT. */
+&mt_pmic_vmc_ldo_reg {
+	regulator-always-on;
+};
+
+/*
+ * Display backlight as in the stock DT: an 11-bit DCS 0x51 level, mapped
+ * 1:1 to the panel.
+ *
+ * The OPLUS "apollo" brightness reporting has no counterpart here. With it
+ * the driver reads the level back from its unset report (0) at registration
+ * and writes that to the panel, which blanks the LK logo until the first
+ * brightness change. Without it the driver leaves the level set by the LK
+ * alone until userspace writes one.
+ */
+&mtk_leds {
+	compatible = "mediatek,disp-leds";
+
+	backlight {
+		max-brightness = <2047>;
+		max-hw-brightness = <2047>;
+		default-state = "on";
+		apollo-state = "disable";
+	};
+};
+
+/*
+ * Wi-Fi firmware flavor. The stock firmware of the Xiaomi 11T is the "a"
+ * flavor (soc3_0_*_1a_1*.bin, nothing else in the firmware paths), which the
+ * stock 4.14 Wi-Fi driver loaded. The 6.12 gen4m driver reads the flavor from
+ * its own node ("flavor-bin"), and mt6893.dtsi sets it only for Bluetooth;
+ * MTK sets it on both nodes for mt6895.
+ */
+&wifi {
+	flavor-bin = "a";
+};
+
+/* The charger manager takes the battery data from the BQ27Z561 fuel gauge */
+&pdc {
+	gauge = <&bq27z561_i2c9>;
+};
+
+/*
+ * The charger type comes from xmusb350 through the Xiaomi charger supply;
+ * the MT6360 does no BC1.2 on this phone.
+ */
+&extcon_usb {
+	charger = <&mt_charger>;
+};
+
+/* Board thermistors on the AUXADC */
+&{/} {
+	tboard_thermistor4: thermal-sensor4 {
+		compatible = "mediatek,mtboard-thermistor4";
+		io-channels = <&auxadc 4>;
+		io-channel-names = "thermistor-ch4";
+	};
+
+	tboard_thermistor5: thermal-sensor5 {
+		compatible = "mediatek,mtboard-thermistor5";
+		io-channels = <&auxadc 5>;
+		io-channel-names = "thermistor-ch5";
+	};
+
+	tboard_thermistor6: thermal-sensor6 {
+		compatible = "mediatek,mtboard-thermistor6";
+		io-channels = <&auxadc 3>;
+		io-channel-names = "thermistor-ch3";
+	};
+};
