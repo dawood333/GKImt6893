@@ -2,6 +2,7 @@ name: ares compile check
 on:
   push:
     branches: [ares]
+    paths-ignore: ['.github/workflows/ares-conn.yml']
   workflow_dispatch:
 permissions:
   contents: read

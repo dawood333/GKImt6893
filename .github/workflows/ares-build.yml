@@ -2,6 +2,7 @@ name: ares full build
 on:
   push:
     branches: [ares]
+    paths-ignore: ['.github/workflows/ares-conn.yml']
 permissions:
   contents: read
 concurrency:
