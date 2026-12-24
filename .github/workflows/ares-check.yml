@@ -63,3 +63,12 @@ jobs:
           objs=$(sed -n '/^agate_charger-y\|^ares_charger-y/,/[^\\]$/p' "$T/Makefile" | tr ' \t\\' '\n\n\n' | grep '\.o$')
           grep -q CONFIG_ARES_CHARGER=y "$GITHUB_WORKSPACE/out/.config"
           make -k -j"$(nproc)" KCFLAGS=-ferror-limit=0 O="$GITHUB_WORKSPACE/out" KCONFIG_EXT_PREFIX="$D/" DEVICE_MODULES_PATH="$D" M="$T" $objs charger/charger_class.o
+      - name: Camera sensors and speaker amplifier
+        working-directory: kernel
+        run: |
+          set -x
+          D="$GITHUB_WORKSPACE/devmods"
+          export ARCH=arm64 LLVM=1
+          export DEVCIE_MODULES_INCLUDE='-I$(DEVICE_MODULES_PATH)/include'
+          make -j"$(nproc)" O="$GITHUB_WORKSPACE/out" KCONFIG_EXT_PREFIX="$D/" DEVICE_MODULES_PATH="$D" M="$D/drivers/misc/mediatek/imgsensor/src/isp6s" modules KBUILD_MODPOST_WARN=1
+          make -j"$(nproc)" O="$GITHUB_WORKSPACE/out" KCONFIG_EXT_PREFIX="$D/" DEVICE_MODULES_PATH="$D" M="$D/sound/soc/codecs/cs35l41" modules KBUILD_MODPOST_WARN=1
