@@ -25,7 +25,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: akifakif32/android_kernel_xiaomi_mt6893-modules
-          ref: bc56786
+          ref: bc56786892eb219c332851722f6e97f91b318fd6
           fetch-depth: 1
           path: vendor/mediatek/kernel_modules
       - name: Tools
