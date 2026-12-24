@@ -43,26 +43,29 @@ this file is only for attribution of ares
 	/* vote */
 	enable_vote;
 	enable_cv_step;
-	step_a = <4050000>;
-	step_b = <4150000>;
-	step_c = <4350000>;
-	step_d = <4450000>;
-	current_a = <9000000>;
-	current_b = <7350000>;
-	current_c = <6370000>;
-	current_d = <4900000>;
+	enable_cv_aging;
+	step_a = <4200000>;
+	step_b = <4300000>;
+	step_c = <4400000>;
+	current_a = <8937000>;
+	current_b = <7447500>;
+	current_c = <5958000>;
 	current_max = <12400000>;
 	step_hy_down_a = <150000>;
 	step_hy_down_b = <150000>;
 	step_hy_down_c = <150000>;
-	step_hy_down_d = <150000>;
+	step_a_aging = <4150000>;
+	step_b_aging = <4300000>;
+	step_c_aging = <4400000>;
+	current_step_aging = <200000>;
+	current_max_aging = <12400000>;
 
 	/* ffc */
 	enable_ffc;
-	non_ffc_ieoc = <200000>;
+	non_ffc_ieoc = <150000>;
 	non_ffc_cv = <4450000>;
-	ffc_ieoc = <1127000>;
-	ffc_ieoc_b = <1421000>;
+	ffc_ieoc = <700000>;
+	ffc_ieoc_b = <850000>;
 	ffc_cv = <4490000>;
 
 	enable_sw_jeita;
@@ -91,13 +94,13 @@ this file is only for attribution of ares
 	temp_tn1_thres = <(-10)>;
 	temp_tn1_thres_plus_x_degree = <(-9)>;
 	temp_neg_10_thres = <(-10)>;
-	temp_t3_to_t4_fcc = <2450000>;
+	temp_t3_to_t4_fcc = <2482500>;
 	temp_t2_to_t3_fcc = <12400000>;
-	temp_t1p5_to_t2_fcc = <5880000>;
-	temp_t1_to_t1p5_fcc = <3430000>;
-	temp_t0_to_t1_fcc = <2450000>;
+	temp_t1p5_to_t2_fcc = <5958000>;
+	temp_t1_to_t1p5_fcc = <3475500>;
+	temp_t0_to_t1_fcc = <2482500>;
 	temp_tn1_to_t0_fcc_a = <1000000>;
-	temp_tn1_to_t0_fcc_b = <735000>;
+	temp_tn1_to_t0_fcc_b = <744750>;
 	/* battery temperature protection */
 	enable_min_charge_temp;
 	min_charge_temp = <0>;
@@ -114,11 +117,11 @@ this file is only for attribution of ares
 		3100000 3000000 2800000 2600000 2400000 2200000 2000000
 		1000000 700000>;
 	qcom,thermal-mitigation-qc3
-		= <3500000 3500000 3500000 3400000 3300000 3300000 3200000
+		= <3600000 3600000 3600000 3500000 3400000 3300000 3200000
 		3100000 3000000 2800000 2600000 2400000 2200000 2000000
 		1000000 700000>;
 	qcom,thermal-mitigation-qc3-classb
-		= <5400000 5100000 4700000 4300000 4000000 3600000 3400000
+		= <5100000 4700000 4300000 4000000 3600000 3500000 3400000
 		3400000 3400000 3200000 2500000 2200000 2000000 1300000
 		1000000 700000>;
 	qcom,thermal-mitigation-qc2
@@ -127,7 +130,7 @@ this file is only for attribution of ares
 		600000 500000>;
 	qcom,thermal-mitigation-pd-base
 		= <12400000 11000000 9700000 8800000 8000000 7500000 7000000
-		6800000 6500000 6000000 5000000 4000000 3000000 2000000
+		6800000 6500000 6000000 5000000 4000000 3000000 2600000
 		1000000 500000>;
 
 	/* enable_pe_plus; */
@@ -137,12 +140,6 @@ this file is only for attribution of ares
 	charging_host_charger_current = <1500000>;
 	/* common */
 	max_charger_voltage = <14500000>;
-	min_charger_voltage = <4500000>;
-
-	/* dynamic mivr */
-	min_charger_voltage_1 = <4400000>;
-	min_charger_voltage_2 = <4200000>;
-	max_dmivr_charger_current = <1400000>;
 
 	/* xiaomi pps */
 	xm_pps_single_charger_input_current = <3000000>;
@@ -156,16 +153,13 @@ this file is only for attribution of ares
 
 	/* PD */
 	pd_vbus_upper_bound = <9000000>;
-	ac_charger_input_current = <1800000>;
+	ac_charger_input_current = <1500000>;
 	/* float charger */
 	non_std_ac_charger_current = <1000000>;
 	/* default ac charger charge current */
 	ac_charger_current = <2000000>;
 
 	use_xmusb350_do_apsd;
-
-	/* distinguish 67w and 120w*/
-	battery_67w;
 };
 
 &mt6360_pmu {
@@ -307,9 +301,8 @@ this file is only for attribution of ares
 		compatible = "ti,bq27z561_i2c0";
 		reg = <0x55>;
 		bq,ignore-digest-debug;
-		bq,charge-full-design = <5000000>;
+		bq,charge-full-design = <5065000>;
 		bq,recharge-voltage   = <4380>;
-		bq,battery-67w;
 		bq,shutdown-delay-enable;
 		bq,soc_decimal_rate = <
 			0  38
@@ -362,10 +355,9 @@ this file is only for attribution of ares
 		compatible = "ti,bq27z561_i2c9";
 		reg = <0x55>;
 		bq,ignore-digest-debug;
-		bq,charge-full-design = <5000000>;
+		bq,charge-full-design = <5065000>;
 		bq,recharge-voltage   = <4380>;
 		bq,shutdown-delay-enable;
-		bq,battery-67w;
 		bq,soc_decimal_rate = <
 			0  38
 			10 35
@@ -382,82 +374,27 @@ this file is only for attribution of ares
 			1      0  100 1700
 			2  (-300)   0 1000 >;
 	};
-};
 
-&i2c11 {
-	#address-cells = <1>;
-	#size-cells = <0>;
-	clock-frequency = <400000>;
-
-        bq2597x-master@65 {
-                compatible = "ti,bq2597x-master";
-                reg = <0x65>;
-                interrupt-parent = <&pio>;
-                interrupts = <16 IRQ_TYPE_EDGE_FALLING 16 0>;
-                pinctrl-names = "bq2597x_master_irq";
-                pinctrl-0 = <&bq2597x_master_int_default &bq2597x_master_int_suspend>;
-
-                charger_name = "tertiary_chg";
-
-                //ti,bq2597x,bat-ovp-disable;
-                ti,bq2597x,bat-ovp-alarm-disable;
-                //ti,bq2597x,bat-ocp-disable;
-                //ti,bq2597x,bat-ocp-alarm-disable;
-                ti,bq2597x,bat-ucp-alarm-disable;
-                ti,bq2597x,bat-ucp-disable;
-
-                //ti,bq2597x,bus-ovp-alarm-disable;
-                //ti,bq2597x,bus-ocp-disable;
-                //ti,bq2597x,bus-ocp-alarm-disable;
-                ti,bq2597x,bat-therm-disable;
-                ti,bq2597x,bus-therm-disable;
-                ti,bq2597x,die-therm-disable;
-
-		ti,bq2597x,bat-ovp-threshold = <4650>;
-		ti,bq2597x,bat-ovp-alarm-threshold = <4625>;
-                ti,bq2597x,bat-ocp-threshold = <7000>;
-                ti,bq2597x,bat-ocp-alarm-threshold = <6000>;
-
-		ti,bq2597x,bus-ovp-threshold = <12000>;
-		ti,bq2597x,bus-ovp-alarm-threshold = <11000>;
-                //ti,bq2597x,bus-ocp-threshold = <2200>;
-                //ti,bq2597x,bus-ocp-alarm-threshold = <2000>;
-                ti,bq2597x,bus-ocp-threshold = <3750>;
-                ti,bq2597x,bus-ocp-alarm-threshold = <3500>;
-
-                //ti,bq2597x,bat-ucp-alarm-threshold = <2000>;
-
-                ti,bq2597x,bat-therm-threshold = <0x15>;//4.1%
-                ti,bq2597x,bus-therm-threshold = <0x15>;//4.1%
-                ti,bq2597x,die-therm-threshold = <145>;
-
-                ti,bq2597x,ac-ovp-threshold = <14>;
-                sc8551,ac-ovp-threshold = <13>;
-
-                //ti,bq2597x,sense-resistor-mohm = <5>;
-		sc8551,bypass-enable;
-		sc8551a,dual-stdalone-scheme;
-        };
-	bq2597x-slave@66 {
-		compatible = "ti,bq2597x-slave";
-		reg = <0x66>;
+	bq2597x-master@65 {
+		compatible = "ti,bq2597x-master";
+		reg = <0x65>;
 		interrupt-parent = <&pio>;
-		interrupts = <19 IRQ_TYPE_EDGE_FALLING 19 0>;
-		pinctrl-names = "bq2597x_slave_irq";
-		pinctrl-0 = <&bq2597x_slave_int_default &bq2597x_slave_int_suspend>;
+		interrupts = <16 IRQ_TYPE_EDGE_FALLING 16 0>;
+		pinctrl-names = "bq2597x_master_irq";
+		pinctrl-0 = <&bq2597x_master_int_default &bq2597x_master_int_suspend>;
 
-		charger_name = "quaternary_chg";
+		charger_name = "tertiary_chg";
 
-		//ti,bq2597x,bat-ovp-disable;
+		/*ti,bq2597x,bat-ovp-disable;*/
 		ti,bq2597x,bat-ovp-alarm-disable;
 		//ti,bq2597x,bat-ocp-disable;
 		//ti,bq2597x,bat-ocp-alarm-disable;
 		ti,bq2597x,bat-ucp-alarm-disable;
 		ti,bq2597x,bat-ucp-disable;
 
-		//ti,bq2597x,bus-ovp-alarm-disable;
-		//ti,bq2597x,bus-ocp-disable;
-		//ti,bq2597x,bus-ocp-alarm-disable;
+		/*ti,bq2597x,bus-ovp-alarm-disable;
+		ti,bq2597x,bus-ocp-disable;
+		ti,bq2597x,bus-ocp-alarm-disable;*/
 		ti,bq2597x,bat-therm-disable;
 		ti,bq2597x,bus-therm-disable;
 		ti,bq2597x,die-therm-disable;
@@ -471,65 +408,31 @@ this file is only for attribution of ares
 		ti,bq2597x,bus-ovp-alarm-threshold = <11000>;
 		//ti,bq2597x,bus-ocp-threshold = <2200>;
 		//ti,bq2597x,bus-ocp-alarm-threshold = <2000>;
-		ti,bq2597x,bus-ocp-threshold = <3750>;
+		ti,bq2597x,bus-ocp-threshold = <4000>;
 		ti,bq2597x,bus-ocp-alarm-threshold = <3500>;
 
 		//ti,bq2597x,bat-ucp-alarm-threshold = <2000>;
 
-		ti,bq2597x,bat-therm-threshold = <0x15>;//4.1%
-		ti,bq2597x,bus-therm-threshold = <0x15>;//4.1%
+		ti,bq2597x,bat-therm-threshold = <0x15>;/*4.1%*/
+		ti,bq2597x,bus-therm-threshold = <0x15>;/*4.1%*/
 		ti,bq2597x,die-therm-threshold = <145>;
 
 		ti,bq2597x,ac-ovp-threshold = <14>;
 		sc8551,ac-ovp-threshold = <13>;
 
 		//ti,bq2597x,sense-resistor-mohm = <5>;
-		sc8551,bypass-enable;
-		sc8551a,dual-stdalone-scheme;
 	};
+};
 
-	ln8000-master@5B {
-		compatible = "lionsemi,ln8000-master";
-		reg = <0x5B>;
-		/* bank <bit-idx> <flags: active-low> */
-		interrupt-parent = <&pio>;
-		interrupts = <16 IRQ_TYPE_EDGE_FALLING 16 0>;
-		pinctrl-names = "bq2597x_master_irq";
-		pinctrl-0 = <&bq2597x_master_int_default &bq2597x_master_int_suspend>;
+&i2c11 {
+	#address-cells = <1>;
+	#size-cells = <0>;
+	clock-frequency = <400000>;
 
-		charger_name = "tertiary_chg";
 
-		/* device configuration */
-		ln8000_charger,bat-ovp-threshold = <4660>;
-		ln8000_charger,bat-ovp-alarm-threshold = <4625>;
-		ln8000_charger,bus-ovp-threshold = <13000>;
-		ln8000_charger,bus-ovp-alarm-threshold = <11000>;
-		ln8000_charger,bus-ocp-threshold = <3750>;
-		ln8000_charger,bus-ocp-alarm-threshold = <3500>;
-		ln8000_charger,ntc-alarm-cfg  = <226>;
-		/* protection enable/disable flags
-		 *   vbat-ovp-disable
-		 *   vbat-reg-disable
-		 *   iin-ocp-disable
-		 *   iin-reg-disable
-		 *   tbus-mon-disable
-		 *   tbat-mon-disable
-		 *   tdie-prot-disable
-		 *   tdie-reg-disable
-		 *   revcurr-prot-disable
-		 */
-		ln8000_charger,tdie-prot-disable;
-		ln8000_charger,tbus-mon-disable;
-		ln8000_charger,tbat-mon-disable;
-		ln8000_charger,iin-ocp-disable;
-		ln8000_charger,iin-reg-disable;
-		ln8000_charger,tdie-reg-disable;
-		ln8000_charger,vbat-reg-disable;
-	};
-
-	ln8000-slave@51 {
-		compatible = "lionsemi,ln8000-slave";
-		reg = <0x51>;
+	bq2597x-slave@66 {
+		compatible = "ti,bq2597x-slave";
+		reg = <0x66>;
 		interrupt-parent = <&pio>;
 		interrupts = <19 IRQ_TYPE_EDGE_FALLING 19 0>;
 		pinctrl-names = "bq2597x_slave_irq";
@@ -537,33 +440,47 @@ this file is only for attribution of ares
 
 		charger_name = "quaternary_chg";
 
-		/* device configuration */
-		ln8000_charger,bat-ovp-threshold = <4660>;
-		ln8000_charger,bat-ovp-alarm-threshold = <4625>;
-		ln8000_charger,bus-ovp-threshold = <13000>;
-		ln8000_charger,bus-ovp-alarm-threshold = <11000>;
-		ln8000_charger,bus-ocp-threshold = <3750>;
-		ln8000_charger,bus-ocp-alarm-threshold = <3500>;
-		ln8000_charger,ntc-alarm-cfg  = <226>;
-		/* protection enable/disable flags
-		 *   vbat-ovp-disable
-		 *   vbat-reg-disable
-		 *   iin-ocp-disable
-		 *   iin-reg-disable
-		 *   tbus-mon-disable
-		 *   tbat-mon-disable
-		 *   tdie-prot-disable
-		 *   tdie-reg-disable
-		 *   revcurr-prot-disable
-		 */
-		ln8000_charger,tdie-prot-disable;
-		ln8000_charger,tbus-mon-disable;
-		ln8000_charger,tbat-mon-disable;
-		ln8000_charger,iin-ocp-disable;
-		ln8000_charger,iin-reg-disable;
-		ln8000_charger,tdie-reg-disable;
-		ln8000_charger,vbat-reg-disable;
+		/*ti,bq2597x,bat-ovp-disable;*/
+		ti,bq2597x,bat-ovp-alarm-disable;
+		//ti,bq2597x,bat-ocp-disable;
+		//ti,bq2597x,bat-ocp-alarm-disable;
+		ti,bq2597x,bat-ucp-alarm-disable;
+		ti,bq2597x,bat-ucp-disable;
+
+		/*ti,bq2597x,bus-ovp-alarm-disable;
+		ti,bq2597x,bus-ocp-disable;
+		ti,bq2597x,bus-ocp-alarm-disable;*/
+		ti,bq2597x,bat-therm-disable;
+		ti,bq2597x,bus-therm-disable;
+		ti,bq2597x,die-therm-disable;
+
+		ti,bq2597x,bat-ovp-threshold = <4650>;
+		ti,bq2597x,bat-ovp-alarm-threshold = <4625>;
+		ti,bq2597x,bat-ocp-threshold = <7000>;
+		ti,bq2597x,bat-ocp-alarm-threshold = <6000>;
+
+		ti,bq2597x,bus-ovp-threshold = <12000>;
+		ti,bq2597x,bus-ovp-alarm-threshold = <11000>;
+		//ti,bq2597x,bus-ocp-threshold = <2200>;
+		//ti,bq2597x,bus-ocp-alarm-threshold = <2000>;
+		ti,bq2597x,bus-ocp-threshold = <4000>;
+		ti,bq2597x,bus-ocp-alarm-threshold = <3500>;
+
+		//ti,bq2597x,bat-ucp-alarm-threshold = <2000>;
+
+		ti,bq2597x,bat-therm-threshold = <0x15>;/*4.1%*/
+		ti,bq2597x,bus-therm-threshold = <0x15>;/*4.1%*/
+		ti,bq2597x,die-therm-threshold = <145>;
+
+		ti,bq2597x,ac-ovp-threshold = <14>;
+		sc8551,ac-ovp-threshold = <13>;
+
+		//ti,bq2597x,sense-resistor-mohm = <5>;
 	};
+
+
+
+
 };
 
 &cp_qc30 {
@@ -576,7 +493,7 @@ this file is only for attribution of ares
 	mi,qc3-non-ffc-bat-volt-max = <4450>;
 
 	mi,qc3-27w-bat-curr-max = <5400>;
-	mi,qc3-27w-bus-curr-max = <2450>;
+	mi,qc3-27w-bus-curr-max = <2700>;
 	mi,qc3p-bat-curr-max = <4500>;
 	mi,qc3p-bus-curr-max = <2250>;
 	mi,cp-sec-enable;
@@ -590,9 +507,8 @@ this file is only for attribution of ares
 	mi,pd-bus-volt-max = <12000>;
 	mi,pd-bus-curr-max = <6200>;
 	mi,pd-non-ffc-bat-volt-max = <4450>;
-	mi,cp-sec-enable;
-	battery-67w;
 	mi,pd-power-max = <67>; /*charge power max : 67W */
+	mi,cp-sec-enable;
 };
 
 &usb0phy {
