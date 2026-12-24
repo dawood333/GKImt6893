@@ -75,10 +75,10 @@ jobs:
           build "$C/connfem" KBUILD_CONNFEM_ENABLED=yes
           build "$C/conninfra" CFG_CONNINFRA_COCLOCK_SUPPORT=n
           build "$C/wlan/adaptor/build/connac2x" CONNAC_VER=2_0 MODULE_NAME=wmt_chrdev_wifi_connac2
-          build "$C/wlan/core/gen4m" MODULE_NAME=wlan_drv_gen4m_6893
+          build "$C/wlan/core/gen4m" MODULE_NAME=wlan_drv_gen4m_6893 SEGMENT=SP
           build "$C/bt/mt66xx/6893"
           build "$C/gps/data_link/plat/v010"
-          build "$V/gpu" MTK_PLATFORM_VERSION=mt6893 CONFIG_MALI_MEMORY_GROUP_MANAGER=y \
+          build "$V/gpu" BUILD_RULE=OOT MTK_PLATFORM_VERSION=mt6893 CONFIG_MALI_MEMORY_GROUP_MANAGER=y \
             CONFIG_MALI_PROTECTED_MEMORY_ALLOCATOR=y CONFIG_DMA_SHARED_BUFFER_TEST_EXPORTER=y
           find "$V" -name '*.ko' | sed "s|$V/||"
           if [ -n "$failed" ]; then echo "FAILED:$failed"; exit 1; fi
