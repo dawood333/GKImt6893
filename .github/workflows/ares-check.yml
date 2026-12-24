@@ -51,4 +51,4 @@ jobs:
           export ARCH=arm64 LLVM=1
           T="$D/drivers/input/touchscreen/focaltech_ares"
           objs=$(cd "$T" && ls *.c focaltech_flash/focaltech_upgrade_ft3658u.c | sed 's/c$/o/' | sort -u)
-          make -k -j"$(nproc)" O="$GITHUB_WORKSPACE/out" KCONFIG_EXT_PREFIX="$D/" DEVICE_MODULES_PATH="$D" M="$T" $objs
+          make -k -j"$(nproc)" KCFLAGS=-ferror-limit=0 O="$GITHUB_WORKSPACE/out" KCONFIG_EXT_PREFIX="$D/" DEVICE_MODULES_PATH="$D" M="$T" $objs
