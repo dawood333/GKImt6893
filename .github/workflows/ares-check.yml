@@ -70,5 +70,8 @@ jobs:
           D="$GITHUB_WORKSPACE/devmods"
           export ARCH=arm64 LLVM=1
           export DEVCIE_MODULES_INCLUDE='-I$(DEVICE_MODULES_PATH)/include'
-          make -j"$(nproc)" O="$GITHUB_WORKSPACE/out" KCONFIG_EXT_PREFIX="$D/" DEVICE_MODULES_PATH="$D" M="$D/drivers/misc/mediatek/imgsensor/src/isp6s" modules KBUILD_MODPOST_WARN=1
-          make -j"$(nproc)" O="$GITHUB_WORKSPACE/out" KCONFIG_EXT_PREFIX="$D/" DEVICE_MODULES_PATH="$D" M="$D/sound/soc/codecs/cs35l41" modules KBUILD_MODPOST_WARN=1
+          make -j"$(nproc)" O="$GITHUB_WORKSPACE/out" KCONFIG_EXT_PREFIX="$D/" DEVICE_MODULES_PATH="$D" M="$D/drivers/misc/mediatek/imgsensor/src/isp6s" modules KBUILD_MODPOST_WARN=1 KCFLAGS=-Werror
+          make -j"$(nproc)" O="$GITHUB_WORKSPACE/out" KCONFIG_EXT_PREFIX="$D/" DEVICE_MODULES_PATH="$D" M="$D/sound/soc/codecs/cs35l41" modules KBUILD_MODPOST_WARN=1 KCFLAGS=-Werror
+          make -j"$(nproc)" O="$GITHUB_WORKSPACE/out" KCONFIG_EXT_PREFIX="$D/" DEVICE_MODULES_PATH="$D" M="$D/drivers/misc/mediatek/lens/vcm/proprietary/main" modules KBUILD_MODPOST_WARN=1
+          # float math left as library calls would only fail at the final modpost
+          ! llvm-nm -u "$D"/drivers/misc/mediatek/imgsensor/src/isp6s/imgsensor_isp6s.ko | grep -E ' __[a-z]+[sd]f[0-9a-z]*$'
