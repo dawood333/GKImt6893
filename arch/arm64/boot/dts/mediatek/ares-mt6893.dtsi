@@ -987,3 +987,12 @@ this file is only for attribution of ares
 		};
 	};
 };
+
+/* flash LEDs: no more than the strobe current the 4.14 kernel uses on ares */
+&{/i2c5@11f00000/mt6360@34/led/fled/flash@0} {
+	flash-max-microamp = <750000>;
+};
+
+&{/i2c5@11f00000/mt6360@34/led/fled/flash@1} {
+	flash-max-microamp = <800000>;
+};

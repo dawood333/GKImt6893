@@ -675,3 +675,8 @@
 	camaf_m1_pmic-supply = <&wl2866d1_avdd2>;
 	status = "okay";
 };
+
+/* ares has the macro camera (gc02m1) at 0x37, as on 4.14; 0x2d is agate's */
+&camera_main_two_mtk {
+	reg = <0x37>;
+};
