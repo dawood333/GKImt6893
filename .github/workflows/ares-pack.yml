@@ -1,9 +1,5 @@
 name: ares test images
 on:
-  workflow_run:
-    workflows: ["ares full build"]
-    branches: [pocof3gt]
-    types: [completed]
   workflow_dispatch:
     inputs:
       build_run_id:
@@ -15,7 +11,6 @@ permissions:
   actions: read
 jobs:
   pack:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -26,12 +21,12 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: ares-kernel
-          run-id: ${{ github.event.workflow_run.id || inputs.build_run_id }}
-          github-token: ${{ github.token }}
+          run-id: \${{ inputs.build_run_id }}
+          github-token: \${{ github.token }}
           path: dl
       - name: Pack
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: \${{ github.token }}
         run: |
           set -euo pipefail
           mkdir art stock out
@@ -47,6 +42,6 @@ jobs:
           (cd out && sha256sum *.img | tee SHA256SUMS)
       - uses: actions/upload-artifact@v4
         with:
-          name: ares-recovery-test
+          name: ares-recovery-test-manual
           path: out/
           retention-days: 14
