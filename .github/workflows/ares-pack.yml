@@ -1,34 +1,46 @@
 name: ares test images
 on:
-  push:
-    branches: [ares]
-    paths: ['.github/pack/**', '.github/workflows/ares-pack.yml']
+  workflow_run:
+    workflows: ["ares full build"]
+    branches: [pocof3gt]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      build_run_id:
+        description: "Successful ares full build run ID for pocof3gt"
+        required: true
+        type: string
 permissions:
   contents: read
   actions: read
 jobs:
   pack:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: pocof3gt
       - name: Tools
         run: sudo apt-get update && sudo apt-get install -y device-tree-compiler
       - uses: actions/download-artifact@v4
         with:
           name: ares-kernel
-          run-id: 51785306754
+          run-id: ${{ github.event.workflow_run.id || inputs.build_run_id }}
           github-token: ${{ github.token }}
           path: dl
       - name: Pack
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          set -e
+          set -euo pipefail
           mkdir art stock out
           tar -C art -xzf dl/ares-kernel.tar.gz
+          test -s art/boot/Image
+          test -s art/boot/mt6893.dtb
+          test -s art/boot/ares.dtbo
           gh release download stock -R "$GITHUB_REPOSITORY" -p stock2.zip -D stock
           unzip -q stock/stock2.zip boot_a.img -d stock
-          echo "8<-- the overlay must apply to the base tree"
           fdtoverlay -i art/boot/mt6893.dtb -o /tmp/merged.dtb art/boot/ares.dtbo
           python3 .github/pack/pack.py stock/boot_a.img art .github/pack/recovery.modules.load out
           cp stock/boot_a.img out/boot-original.img
