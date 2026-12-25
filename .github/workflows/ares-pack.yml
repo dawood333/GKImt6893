@@ -1,0 +1,40 @@
+name: ares test images
+on:
+  push:
+    branches: [ares]
+    paths: ['.github/pack/**', '.github/workflows/ares-pack.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  pack:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: sudo apt-get update && sudo apt-get install -y device-tree-compiler
+      - uses: actions/download-artifact@v4
+        with:
+          name: ares-kernel
+          run-id: 51699987975
+          github-token: ${{ github.token }}
+          path: dl
+      - name: Pack
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          mkdir art stock out
+          tar -C art -xzf dl/ares-kernel.tar.gz
+          gh release download stock -R "$GITHUB_REPOSITORY" -p stock2.zip -D stock
+          unzip -q stock/stock2.zip boot_a.img -d stock
+          echo "8<-- the overlay must apply to the base tree"
+          fdtoverlay -i art/boot/mt6893.dtb -o /tmp/merged.dtb art/boot/ares.dtbo
+          python3 .github/pack/pack.py stock/boot_a.img art .github/pack/recovery.modules.load out
+          cp stock/boot_a.img out/boot-original.img
+          (cd out && sha256sum *.img | tee SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ares-recovery-test
+          path: out/
+          retention-days: 14
