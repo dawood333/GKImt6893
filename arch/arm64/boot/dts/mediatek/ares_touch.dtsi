@@ -6,7 +6,7 @@
 
 
 /*TOUCH begin*/
-/ {
+&{/} {
 	touch_avdd_i2c_vreg: touch_avdd_i2c_vreg {
 		compatible = "regulator-fixed";
 		regulator-min-microvolt = <1800000>;
