@@ -140,11 +140,23 @@ with open(os.path.join(out, "boot-test.img"), "wb") as f:
     f.write(img)
 
 with open(os.path.join(art, "boot", "ares.dtbo"), "rb") as f:
-    overlay = f.read()
+    overlay = bytearray(f.read())
 if len(overlay) < 40 or struct.unpack_from(">I", overlay, 0)[0] != 0xD00DFEED:
     raise SystemExit("ERROR: invalid Ares DT overlay")
-dtbo = struct.pack(">8I", 0xD7B7AB1E, 64 + len(overlay), 32, 32, 1, 32, pg, 0)
+overlay_size = struct.unpack_from(">I", overlay, 4)[0]
+if overlay_size < 40 or overlay_size > len(overlay):
+    raise SystemExit("ERROR: invalid Ares DT overlay totalsize: %d" % overlay_size)
+overlay = overlay[:overlay_size]
+# AOSP's mkdtimg documentation requires DTB/DTBO blobs to be 4-byte
+# aligned before they are appended to a DT table image.
+if len(overlay) % 4:
+    overlay.extend(b"\0" * (-len(overlay) % 4))
+    struct.pack_into(">I", overlay, 4, len(overlay))
+dtbo_total = 64 + len(overlay)
+dtbo = struct.pack(">8I", 0xD7B7AB1E, dtbo_total, 32, 32, 1, 32, pg, 0)
 dtbo += struct.pack(">8I", len(overlay), 64, 0, 0, 0, 0, 0, 0) + overlay
+if len(dtbo) != dtbo_total or struct.unpack_from(">I", dtbo, 68)[0] != len(overlay):
+    raise SystemExit("ERROR: generated DTBO table size validation failed")
 with open(os.path.join(out, "dtbo-test.img"), "wb") as f:
     f.write(dtbo)
 
