@@ -19,8 +19,11 @@ if hv != 2 or ss != 0:
 if pg not in (2048, 4096, 8192, 16384):
     raise SystemExit("ERROR: unsupported boot page size: %d" % pg)
 header_size = struct.unpack_from("<I", b, 1644)[0]
+recovery_dtbo_size = struct.unpack_from("<I", b, 1632)[0]
 if header_size < 1660 or header_size > pg:
     raise SystemExit("ERROR: invalid boot v2 header_size: %d" % header_size)
+if recovery_dtbo_size != 0:
+    raise SystemExit("ERROR: stock boot contains a recovery DTBO section; refusing to discard it")
 
 al = lambda x: (x + pg - 1) // pg * pg
 kernel_off = pg
