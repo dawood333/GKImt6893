@@ -21,12 +21,12 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: ares-kernel
-          run-id: \${{ inputs.build_run_id }}
-          github-token: \${{ github.token }}
+          run-id: ${{ inputs.build_run_id }}
+          github-token: ${{ github.token }}
           path: dl
       - name: Pack
         env:
-          GH_TOKEN: \${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           mkdir art stock out
