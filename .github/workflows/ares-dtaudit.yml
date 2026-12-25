@@ -21,8 +21,8 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: ares-kernel
-          run-id: \${{ inputs.build_run_id }}
-          github-token: \${{ github.token }}
+          run-id: ${{ inputs.build_run_id }}
+          github-token: ${{ github.token }}
           path: dl
       - name: Merge and print the port's device tree
         run: |
