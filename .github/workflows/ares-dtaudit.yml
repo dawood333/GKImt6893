@@ -18,23 +18,9 @@ jobs:
           run-id: 51699987975
           github-token: ${{ github.token }}
           path: dl
-      - name: Merge and print both device trees
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Merge and print the port's device tree
         run: |
           set -e
-          mkdir art s && tar -C art -xzf dl/ares-kernel.tar.gz
-          gh release download stock -R "$GITHUB_REPOSITORY" -p stock.zip -p stock2.zip -D s
-          unzip -q s/stock.zip dtbo.img -d s && unzip -q s/stock2.zip boot_a.img -d s
-          python3 - <<'P'
-          import struct
-          b=open('s/boot_a.img','rb').read()
-          ks,_,rs=struct.unpack_from('<3I',b,8); pg,=struct.unpack_from('<I',b,36)
-          n,=struct.unpack_from('<I',b,1648); al=lambda x:(x+pg-1)//pg*pg
-          o=pg+al(ks)+al(rs); open('s/stock.dtb','wb').write(b[o:o+n])
-          d=open('s/dtbo.img','rb').read(); sz,off=struct.unpack_from('>2I',d,32)
-          open('s/stock.dtbo','wb').write(d[off:off+sz])
-          P
-          fdtoverlay -i s/stock.dtb -o stock-merged.dtb s/stock.dtbo
+          mkdir art && tar -C art -xzf dl/ares-kernel.tar.gz
           fdtoverlay -i art/boot/mt6893.dtb -o port-merged.dtb art/boot/ares.dtbo
-          for f in stock port; do echo "BEGIN_$f"; gzip -9c $f-merged.dtb | base64 -w 200; echo "END_$f"; done
+          echo BEGIN_port; gzip -9c port-merged.dtb | base64 -w 200; echo END_port
