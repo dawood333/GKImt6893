@@ -102,7 +102,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: \${{ github.sha }}
+          ref: ${{ github.sha }}
       - name: Tools
         run: sudo apt-get update && sudo apt-get install -y device-tree-compiler
       - uses: actions/download-artifact@v4
@@ -111,7 +111,7 @@ jobs:
           path: dl
       - name: Pack recovery test images from this exact build
         env:
-          GH_TOKEN: \${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           mkdir art stock out
@@ -137,7 +137,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: \${{ github.sha }}
+          ref: ${{ github.sha }}
       - name: Tools
         run: sudo apt-get update && sudo apt-get install -y device-tree-compiler
       - uses: actions/download-artifact@v4
