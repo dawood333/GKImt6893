@@ -82,10 +82,10 @@ for module in want:
     add(module)
 
 files = {m: open(os.path.join(mdir, m), "rb").read() for m in sorted(need)}
-load_list = "".join(m + "\\n" for m in want).encode()
+load_list = "".join(m + "\n" for m in want).encode()
 files["modules.load"] = files["modules.load.recovery"] = load_list
 files["modules.dep"] = "".join(
-    "/lib/modules/%s:%s\\n" % (m, "".join(" /lib/modules/" + d for d in deps.get(m, [])))
+    "/lib/modules/%s:%s\n" % (m, "".join(" /lib/modules/" + d for d in deps.get(m, [])))
     for m in sorted(need)
 ).encode()
 for extra in ("modules.alias", "modules.softdep", "modules.builtin", "modules.builtin.modinfo"):
@@ -99,10 +99,10 @@ ino = [300000]
 def entry(name, mode, data=b""):
     ino[0] += 1
     h = [ino[0], mode, 0, 0, 2 if mode & 0o040000 else 1, 0, len(data), 0, 0, 0, 0, len(name) + 1, 0]
-    cpio.extend(b"070701" + "".join("%08X" % v for v in h).encode() + name.encode() + b"\\0")
-    cpio.extend(b"\\0" * (-len(cpio) % 4))
+    cpio.extend(b"070701" + "".join("%08X" % v for v in h).encode() + name.encode() + b"\0")
+    cpio.extend(b"\0" * (-len(cpio) % 4))
     cpio.extend(data)
-    cpio.extend(b"\\0" * (-len(cpio) % 4))
+    cpio.extend(b"\0" * (-len(cpio) % 4))
 
 entry("lib", 0o040755)
 entry("lib/modules", 0o040755)
@@ -117,20 +117,20 @@ with open(os.path.join(art, "boot", "mt6893.dtb"), "rb") as f:
 if len(dtb) < 40 or struct.unpack_from(">I", dtb, 0)[0] != 0xD00DFEED:
     raise SystemExit("ERROR: invalid MT6893 DTB")
 
-cmd = b[64:576].split(b"\\0")[0] + b" android_arch_task_struct_size=512"
+cmd = b[64:576].split(b"\0")[0] + b" android_arch_task_struct_size=512"
 if len(cmd) >= 512:
     raise SystemExit("ERROR: boot command line exceeds header capacity")
 h = bytearray(b[:pg])
 struct.pack_into("<I", h, 8, len(kernel))
 struct.pack_into("<I", h, 16, len(newrd))
 struct.pack_into("<I", h, 1648, len(dtb))
-h[64:576] = cmd.ljust(512, b"\\0")
+h[64:576] = cmd.ljust(512, b"\0")
 sha = hashlib.sha1()
 for part in (kernel, newrd, b"", b"", dtb):
     sha.update(part)
     sha.update(struct.pack("<I", len(part)))
-h[576:608] = sha.digest().ljust(32, b"\\0")
-img = bytes(h) + b"".join(p.ljust(al(len(p)), b"\\0") for p in (kernel, newrd, dtb))
+h[576:608] = sha.digest().ljust(32, b"\0")
+img = bytes(h) + b"".join(p.ljust(al(len(p)), b"\0") for p in (kernel, newrd, dtb))
 if len(img) > 134217728:
     raise SystemExit("ERROR: generated boot image exceeds the existing 128 MiB safety ceiling")
 with open(os.path.join(out, "boot-test.img"), "wb") as f:
