@@ -21,10 +21,15 @@ jobs:
           repository: dawood333/android_kernel_xiaomi_mt6893-device-modules
           ref: ares
           path: devmods
+      - uses: actions/checkout@v4
+        with:
+          repository: akifakif32/android_kernel_xiaomi_mt6893-modules
+          ref: bc56786892eb219c332851722f6e97f91b318fd6
+          path: vendor/mediatek/kernel_modules
       - name: Tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang lld llvm flex bison libssl-dev libelf-dev bc cpio zstd
+          sudo apt-get install -y clang lld llvm flex bison libssl-dev libelf-dev bc cpio zstd kmod
       - name: Build Image, modules and device trees
         working-directory: kernel
         run: |
@@ -44,3 +49,48 @@ jobs:
           cp "$GITHUB_WORKSPACE/.config" "$OUT/"
           mk olddefconfig
           mk -k -j"$(nproc)" Image modules mediatek/mt6893.dtb mediatek/ares.dtbo
+      - name: GPU and connectivity modules
+        working-directory: kernel
+        run: |
+          set -e
+          D="$GITHUB_WORKSPACE/devmods"
+          V="$GITHUB_WORKSPACE/vendor/mediatek/kernel_modules"
+          C="$V/connectivity"
+          export ARCH=arm64 LLVM=1 DEVICE_MODULES_REL_DIR=../devmods
+          export DEVCIE_MODULES_INCLUDE='-I$(DEVICE_MODULES_PATH)/include'
+          SYMS=""
+          build() {
+            dir="$1"; shift
+            make -j"$(nproc)" O="$GITHUB_WORKSPACE/out" KCONFIG_EXT_PREFIX="$D/" DEVICE_MODULES_PATH="$D" \
+              M="$dir" KBUILD_EXTRA_SYMBOLS="$SYMS" "$@" modules
+            SYMS="$SYMS $dir/Module.symvers"
+          }
+          build "$C/connfem" KBUILD_CONNFEM_ENABLED=yes
+          build "$C/conninfra" CFG_CONNINFRA_COCLOCK_SUPPORT=n
+          build "$C/wlan/adaptor/wlan_page_pool"
+          build "$C/wlan/adaptor/build/connac2x" CONNAC_VER=2_0 MODULE_NAME=wmt_chrdev_wifi_connac2
+          build "$C/wlan/core/gen4m" MODULE_NAME=wlan_drv_gen4m_6893 SEGMENT=SP
+          build "$C/bt/mt66xx/6893"
+          build "$C/gps/data_link/plat/v010"
+          build "$C/gps/gps_pwr"
+          build "$V/gpu" BUILD_RULE=OOT MTK_PLATFORM_VERSION=mt6893 CONFIG_MALI_MEMORY_GROUP_MANAGER=y \
+            CONFIG_MALI_PROTECTED_MEMORY_ALLOCATOR=y CONFIG_DMA_SHARED_BUFFER_TEST_EXPORTER=y
+      - name: Collect the output
+        run: |
+          set -e
+          R="$(cat out/include/config/kernel.release)"
+          P="pack/lib/modules/$R"
+          mkdir -p "$P" pack/boot
+          cp out/arch/arm64/boot/Image pack/boot/
+          find out devmods vendor -name mt6893.dtb -path '*mediatek*' -exec cp {} pack/boot/ \;
+          find out devmods vendor -name ares.dtbo -exec cp {} pack/boot/ \;
+          find out devmods vendor -name '*.ko' | while read -r f; do llvm-strip --strip-debug -o "$P/$(basename "$f")" "$f"; done
+          cp out/modules.builtin out/modules.builtin.modinfo "$P/" 2>/dev/null || true
+          depmod -b pack "$R"
+          ls -l pack/boot; ls "$P" | wc -l
+          tar -C pack -czf ares-kernel.tar.gz .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ares-kernel
+          path: ares-kernel.tar.gz
+          retention-days: 14
