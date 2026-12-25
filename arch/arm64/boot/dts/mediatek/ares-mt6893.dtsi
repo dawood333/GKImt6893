@@ -988,11 +988,16 @@ this file is only for attribution of ares
 	};
 };
 
-/* flash LEDs: no more than the strobe current the 4.14 kernel uses on ares */
+/*
+ * Flash LEDs: the 4.14 kernel limits ares to 500 mA strobe and 300 mA torch
+ * per channel (agate goes to 1000 mA strobe), keep the same limits here.
+ */
 &{/i2c5@11f00000/mt6360@34/led/fled/flash@0} {
-	flash-max-microamp = <750000>;
+	led-max-microamp = <300000>;
+	flash-max-microamp = <500000>;
 };
 
 &{/i2c5@11f00000/mt6360@34/led/fled/flash@1} {
-	flash-max-microamp = <800000>;
+	led-max-microamp = <300000>;
+	flash-max-microamp = <500000>;
 };

@@ -44,6 +44,27 @@ jobs:
           mk -j"$(nproc)" modules_prepare
           mk -j"$(nproc)" mediatek/mt6893.dtb mediatek/ares.dtbo
           mk -j"$(nproc)" M="$D/drivers/gpu/drm/panel" panel-k10-42-02-0a-dsc-cmd.o
+      - name: Options asked for in ares.config that Kconfig dropped or changed
+        working-directory: kernel
+        run: |
+          grep -E '^(CONFIG_[A-Z0-9_]+=|# CONFIG_[A-Z0-9_]+ is not set)' arch/arm64/configs/vendor/ares.config |
+          while read -r line; do
+            case "$line" in
+              '#'*) s=$(echo "$line" | awk '{print $2}'); want=n ;;
+              *) s=${line%%=*}; want=${line#*=} ;;
+            esac
+            got=$(sed -n "s/^$s=//p" "$GITHUB_WORKSPACE/out/.config")
+            [ "${got:-n}" = "$want" ] || echo "MISMATCH $s wanted=$want got=${got:-n}"
+          done
+      - name: Gaming triggers
+        working-directory: kernel
+        run: |
+          set -ex
+          D="$GITHUB_WORKSPACE/devmods"
+          export ARCH=arm64 LLVM=1
+          export DEVCIE_MODULES_INCLUDE='-I$(DEVICE_MODULES_PATH)/include'
+          grep -q CONFIG_MI_GAMEKEY=m "$GITHUB_WORKSPACE/out/.config"
+          make O="$GITHUB_WORKSPACE/out" KCONFIG_EXT_PREFIX="$D/" DEVICE_MODULES_PATH="$D" M="$D/drivers/misc/mediatek" mi_gamekey.o KCFLAGS=-Werror
       - name: Touch driver
         working-directory: kernel
         run: |

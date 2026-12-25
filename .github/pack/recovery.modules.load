@@ -244,3 +244,4 @@ mtk-dvfsrc-helper.ko
 apu_top.ko
 apusys.ko
 mtk-dvfsrc-start.ko
+mi_gamekey.ko
