@@ -1,26 +1,49 @@
 name: ares device tree audit
 on:
-  push:
-    branches: [ares]
-    paths: ['.github/workflows/ares-dtaudit.yml']
+  workflow_run:
+    workflows: ["ares full build"]
+    branches: [pocof3gt]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      build_run_id:
+        description: "Successful ares full build run ID for pocof3gt"
+        required: true
+        type: string
 permissions:
   contents: read
   actions: read
 jobs:
   dump:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-24.04
     steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: pocof3gt
       - name: Tools
         run: sudo apt-get update && sudo apt-get install -y device-tree-compiler
       - uses: actions/download-artifact@v4
         with:
           name: ares-kernel
-          run-id: 51785306754
+          run-id: ${{ github.event.workflow_run.id || inputs.build_run_id }}
           github-token: ${{ github.token }}
           path: dl
       - name: Merge and print the port's device tree
         run: |
-          set -e
-          mkdir art && tar -C art -xzf dl/ares-kernel.tar.gz
+          set -euo pipefail
+          mkdir art
+          tar -C art -xzf dl/ares-kernel.tar.gz
+          test -s art/boot/mt6893.dtb
+          test -s art/boot/ares.dtbo
           fdtoverlay -i art/boot/mt6893.dtb -o port-merged.dtb art/boot/ares.dtbo
-          echo BEGIN_port; gzip -9c port-merged.dtb | base64 -w 200; echo END_port
+          dtc -I dtb -O dts -o port-merged.dts port-merged.dtb
+          sha256sum art/boot/mt6893.dtb art/boot/ares.dtbo port-merged.dtb
+          echo "Merged tree generated; review it as a build artifact, not proof of device boot compatibility."
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ares-device-tree-audit
+          path: |
+            port-merged.dtb
+            port-merged.dts
+          retention-days: 14
