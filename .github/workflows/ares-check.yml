@@ -65,6 +65,13 @@ jobs:
           export DEVCIE_MODULES_INCLUDE='-I$(DEVICE_MODULES_PATH)/include'
           grep -q CONFIG_MI_GAMEKEY=m "$GITHUB_WORKSPACE/out/.config"
           make O="$GITHUB_WORKSPACE/out" KCONFIG_EXT_PREFIX="$D/" DEVICE_MODULES_PATH="$D" M="$D/drivers/misc/mediatek" mi_gamekey.o KCFLAGS=-Werror
+      - name: TEE driver (MiTEE) and RPMB
+        working-directory: kernel
+        run: |
+          set -ex
+          export ARCH=arm64 LLVM=1
+          grep -q CONFIG_OPTEE=m "$GITHUB_WORKSPACE/out/.config"
+          make O="$GITHUB_WORKSPACE/out" drivers/tee/optee/smc_abi.o drivers/tee/optee/call.o drivers/tee/optee/rpc.o drivers/ufs/core/ufs-mtk-ioctl.o KCFLAGS=-Werror
       - name: Touch driver
         working-directory: kernel
         run: |

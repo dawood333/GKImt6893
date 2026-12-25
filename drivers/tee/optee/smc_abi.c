@@ -665,6 +665,7 @@ static void handle_rpc_func_cmd_shm_free(struct tee_context *ctx,
 		optee_rpc_cmd_free_suppl(ctx, shm);
 		break;
 	case OPTEE_RPC_SHM_TYPE_KERNEL:
+	case OPTEE_RPC_SHM_TYPE_GLOBAL:
 		tee_shm_free(shm);
 		break;
 	default:
@@ -705,6 +706,7 @@ static void handle_rpc_func_cmd_shm_alloc(struct tee_context *ctx,
 		shm = optee_rpc_cmd_alloc_suppl(ctx, sz);
 		break;
 	case OPTEE_RPC_SHM_TYPE_KERNEL:
+	case OPTEE_RPC_SHM_TYPE_GLOBAL:
 		shm = tee_shm_alloc_priv_buf(optee->ctx, sz);
 		break;
 	default:
@@ -883,6 +885,41 @@ static void optee_handle_rpc(struct tee_context *ctx,
  *
  * Returns return code from secure world, 0 is OK
  */
+/*
+ * MiTEE takes one call at a time, entered on CPU 4 and resumed after each
+ * RPC on the CPU the TEE names in a3, as in Xiaomi's 4.14 driver.
+ */
+#define OPTEE_MITEE_ENTRY_CPU	4
+#define OPTEE_MITEE_MAX_NOTIF	1023
+
+static DEFINE_MUTEX(optee_mitee_lock);
+
+struct optee_mitee_sched {
+	cpumask_t mask;
+	bool pinned;
+	int nice;
+};
+
+static void optee_mitee_enter(struct optee_mitee_sched *s)
+{
+	mutex_lock(&optee_mitee_lock);
+	s->nice = task_nice(current);
+	cpumask_copy(&s->mask, current->cpus_ptr);
+	s->pinned = !(current->flags & PF_NO_SETAFFINITY);
+	if (s->pinned && OPTEE_MITEE_ENTRY_CPU < nr_cpu_ids)
+		set_cpus_allowed_ptr(current,
+				     cpumask_of(OPTEE_MITEE_ENTRY_CPU));
+	set_user_nice(current, MIN_NICE);
+}
+
+static void optee_mitee_exit(struct optee_mitee_sched *s)
+{
+	if (s->pinned)
+		set_cpus_allowed_ptr(current, &s->mask);
+	set_user_nice(current, s->nice);
+	mutex_unlock(&optee_mitee_lock);
+}
+
 static int optee_smc_do_call_with_arg(struct tee_context *ctx,
 				      struct tee_shm *shm, u_int offs,
 				      bool system_thread)
@@ -892,6 +929,7 @@ static int optee_smc_do_call_with_arg(struct tee_context *ctx,
 	struct optee_rpc_param param = { };
 	struct optee_call_ctx call_ctx = { };
 	struct optee_msg_arg *rpc_arg = NULL;
+	struct optee_mitee_sched sched;
 	int rc;
 
 	if (optee->rpc_param_count) {
@@ -927,6 +965,8 @@ static int optee_smc_do_call_with_arg(struct tee_context *ctx,
 	}
 	/* Initialize waiter */
 	optee_cq_wait_init(&optee->call_queue, &w, system_thread);
+	if (optee->mitee)
+		optee_mitee_enter(&sched);
 	while (true) {
 		struct arm_smccc_res res;
 
@@ -948,6 +988,10 @@ static int optee_smc_do_call_with_arg(struct tee_context *ctx,
 			param.a1 = res.a1;
 			param.a2 = res.a2;
 			param.a3 = res.a3;
+			if (optee->mitee && sched.pinned &&
+			    param.a3 < nr_cpu_ids)
+				set_cpus_allowed_ptr(current,
+						     cpumask_of(param.a3));
 			optee_handle_rpc(ctx, rpc_arg, &param, &call_ctx);
 		} else {
 			rc = res.a0;
@@ -961,6 +1005,8 @@ static int optee_smc_do_call_with_arg(struct tee_context *ctx,
 	 * thread waiters wake up one.
 	 */
 	optee_cq_wait_final(&optee->call_queue, &w);
+	if (optee->mitee)
+		optee_mitee_exit(&sched);
 
 	return rc;
 }
@@ -1442,7 +1488,7 @@ static void optee_smc_remove(struct platform_device *pdev)
 	 * reference counters and also avoid wild pointers in secure world
 	 * into the old shared memory range.
 	 */
-	if (!optee->rpc_param_count)
+	if (!optee->rpc_param_count && !optee->mitee)
 		optee_disable_shm_cache(optee);
 
 	optee_smc_notif_uninit_irq(optee);
@@ -1466,7 +1512,7 @@ static void optee_shutdown(struct platform_device *pdev)
 {
 	struct optee *optee = platform_get_drvdata(pdev);
 
-	if (!optee->rpc_param_count)
+	if (!optee->rpc_param_count && !optee->mitee)
 		optee_disable_shm_cache(optee);
 }
 
@@ -1583,6 +1629,22 @@ static inline int optee_load_fw(struct platform_device *pdev,
 }
 #endif
 
+/*
+ * The bootloader says which TEE it started: androidboot.tee_type=1 for
+ * MiTEE, the default when it says nothing, as in Xiaomi's 4.14 driver.
+ */
+static bool optee_mitee_booted(void)
+{
+	const char *args, *p;
+
+	if (!of_chosen || of_property_read_string(of_chosen, "bootargs", &args))
+		return true;
+
+	p = strstr(args, "androidboot.tee_type=");
+
+	return !p || p[strlen("androidboot.tee_type=")] == '1';
+}
+
 static int optee_probe(struct platform_device *pdev)
 {
 	optee_invoke_fn *invoke_fn;
@@ -1596,7 +1658,12 @@ static int optee_probe(struct platform_device *pdev)
 	u32 max_notif_value;
 	u32 arg_cache_flags;
 	u32 sec_caps;
+	bool mitee;
 	int rc;
+
+	mitee = of_device_is_compatible(pdev->dev.of_node, "xiaomi,mitee");
+	if (mitee && !optee_mitee_booted())
+		return -ENODEV;
 
 	invoke_fn = get_invoke_func(&pdev->dev);
 	if (IS_ERR(invoke_fn))
@@ -1605,6 +1672,18 @@ static int optee_probe(struct platform_device *pdev)
 	rc = optee_load_fw(pdev, invoke_fn);
 	if (rc)
 		return rc;
+
+	if (mitee) {
+		/*
+		 * Xiaomi's driver asks MiTEE neither who it is nor what it
+		 * can do: static shared memory and nothing else.
+		 */
+		sec_caps = OPTEE_SMC_SEC_CAP_HAVE_RESERVED_SHM;
+		max_notif_value = OPTEE_MITEE_MAX_NOTIF;
+		rpc_param_count = 0;
+		thread_count = 0;
+		goto caps_done;
+	}
 
 	if (!optee_msg_api_uid_is_optee_api(invoke_fn)) {
 		pr_warn("api uid mismatch\n");
@@ -1626,6 +1705,7 @@ static int optee_probe(struct platform_device *pdev)
 		return -EINVAL;
 	}
 
+caps_done:
 	/*
 	 * Try to use dynamic shared memory if possible
 	 */
@@ -1685,6 +1765,7 @@ static int optee_probe(struct platform_device *pdev)
 	optee->smc.invoke_fn = invoke_fn;
 	optee->smc.sec_caps = sec_caps;
 	optee->rpc_param_count = rpc_param_count;
+	optee->mitee = mitee;
 
 	if (IS_REACHABLE(CONFIG_RPMB) &&
 	    (sec_caps & OPTEE_SMC_SEC_CAP_RPMB_PROBE))
@@ -1758,21 +1839,25 @@ static int optee_probe(struct platform_device *pdev)
 	 * kexec booting from an older kernel that did not properly cleanup the
 	 * shm cache.
 	 */
-	optee_disable_unmapped_shm_cache(optee);
+	if (!mitee)
+		optee_disable_unmapped_shm_cache(optee);
 
 	/*
 	 * Only enable the shm cache in case we're not able to pass the RPC
 	 * arg struct right after the normal arg struct.
 	 */
-	if (!optee->rpc_param_count)
+	if (!optee->rpc_param_count && !mitee)
 		optee_enable_shm_cache(optee);
 
 	if (optee->smc.sec_caps & OPTEE_SMC_SEC_CAP_DYNAMIC_SHM)
 		pr_info("dynamic shared memory is enabled\n");
 
-	rc = optee_enumerate_devices(PTA_CMD_GET_DEVICES);
-	if (rc)
-		goto err_disable_shm_cache;
+	/* MiTEE has no device enumeration TA */
+	if (!mitee) {
+		rc = optee_enumerate_devices(PTA_CMD_GET_DEVICES);
+		if (rc)
+			goto err_disable_shm_cache;
+	}
 
 	INIT_WORK(&optee->rpmb_scan_bus_work, optee_bus_scan_rpmb);
 	optee->rpmb_intf.notifier_call = optee_rpmb_intf_rdev;
@@ -1782,7 +1867,7 @@ static int optee_probe(struct platform_device *pdev)
 	return 0;
 
 err_disable_shm_cache:
-	if (!optee->rpc_param_count)
+	if (!optee->rpc_param_count && !optee->mitee)
 		optee_disable_shm_cache(optee);
 	optee_smc_notif_uninit_irq(optee);
 	optee_unregister_devices();
@@ -1811,6 +1896,7 @@ err_free_pool:
 
 static const struct of_device_id optee_dt_match[] = {
 	{ .compatible = "linaro,optee-tz" },
+	{ .compatible = "xiaomi,mitee" },
 	{},
 };
 MODULE_DEVICE_TABLE(of, optee_dt_match);

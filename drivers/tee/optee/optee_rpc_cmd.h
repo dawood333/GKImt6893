@@ -72,6 +72,8 @@
 #define OPTEE_RPC_SHM_TYPE_APPL		0
 /* Memory only shared with non-secure kernel */
 #define OPTEE_RPC_SHM_TYPE_KERNEL	1
+/* MiTEE only: a shared buffer the TEE keeps, allocated by the kernel */
+#define OPTEE_RPC_SHM_TYPE_GLOBAL	2
 
 /*
  * Free shared memory previously allocated with OPTEE_RPC_CMD_SHM_ALLOC

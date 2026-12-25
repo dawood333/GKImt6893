@@ -1001,3 +1001,13 @@ this file is only for attribution of ares
 	led-max-microamp = <300000>;
 	flash-max-microamp = <500000>;
 };
+
+/* MiTEE, started by the bootloader (androidboot.tee_type=1) */
+&{/} {
+	firmware {
+		mitee {
+			compatible = "xiaomi,mitee";
+			method = "smc";
+		};
+	};
+};

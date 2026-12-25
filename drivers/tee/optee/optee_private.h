@@ -238,6 +238,8 @@ struct optee {
 	bool scan_bus_done;
 	bool rpmb_scan_bus_done;
 	bool in_kernel_rpmb_routing;
+	/* Xiaomi MiTEE: an older OP-TEE, see smc_abi.c */
+	bool mitee;
 	struct work_struct scan_bus_work;
 	struct work_struct rpmb_scan_bus_work;
 };

@@ -245,3 +245,4 @@ apu_top.ko
 apusys.ko
 mtk-dvfsrc-start.ko
 mi_gamekey.ko
+optee.ko

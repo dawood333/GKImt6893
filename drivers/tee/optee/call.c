@@ -393,10 +393,16 @@ int optee_open_session(struct tee_context *ctx,
 	memcpy(&msg_arg->params[0].u.value, arg->uuid, sizeof(arg->uuid));
 	msg_arg->params[1].u.value.c = arg->clnt_login;
 
-	rc = tee_session_calc_client_uuid(&client_uuid, arg->clnt_login,
-					  arg->clnt_uuid);
-	if (rc)
-		goto out;
+	if (optee->mitee) {
+		/* Xiaomi's 4.14 driver passes the TA's UUID here */
+		import_uuid(&client_uuid, arg->uuid);
+	} else {
+		rc = tee_session_calc_client_uuid(&client_uuid,
+						  arg->clnt_login,
+						  arg->clnt_uuid);
+		if (rc)
+			goto out;
+	}
 	export_uuid(msg_arg->params[1].u.octets, &client_uuid);
 
 	rc = optee->ops->to_msg_param(optee, msg_arg->params + 2,

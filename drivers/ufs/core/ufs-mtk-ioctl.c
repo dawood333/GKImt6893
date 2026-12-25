@@ -23,6 +23,7 @@
 #include <linux/device.h>
 #include <linux/fs.h>
 #include <linux/mutex.h>
+#include <linux/of.h>
 #include <linux/random.h>
 #include <linux/slab.h>
 #include <linux/uaccess.h>
@@ -299,9 +300,11 @@ int ufshcd_mtk_ioctl(struct scsi_device *dev, unsigned int cmd,
  *
  * 4.14 built the command sequences in rpmb_cmd_req() (drivers/char/rpmb/core.c)
  * and sent them through the RPMB class device of the UFS host; here they go
- * to the RPMB W-LU the way UFS_IOCTL_RPMB does, under the same lock. Only the
- * Microtrust commands are here, as 4.14 runs them with use_mitee false
- * (androidboot.tee_type=2): the write counter goes back as an u32.
+ * to the RPMB W-LU the way UFS_IOCTL_RPMB does, under the same lock. MiTEE
+ * (androidboot.tee_type=1, and the default when the bootloader passes none)
+ * and Microtrust use the same commands, except for the write counter: MiTEE
+ * sends its own request frame and gets the whole response back, Microtrust
+ * gets an u32.
  */
 
 /* drivers/char/rpmb/rpmb-mtk.h of 4.14 */
@@ -498,6 +501,38 @@ out:
 	return ret;
 }
 
+/* use_mitee of rpmb_init() in 4.14 */
+static bool ufs_mtk_rpmb_mitee = true;
+
+static void ufs_mtk_rpmb_detect_tee(void)
+{
+	const char *args, *p;
+
+	if (!of_chosen || of_property_read_string(of_chosen, "bootargs", &args))
+		return;
+
+	p = strstr(args, "androidboot.tee_type=");
+	if (p)
+		ufs_mtk_rpmb_mitee = p[strlen("androidboot.tee_type=")] == '1';
+}
+
+/* rpmb_req_get_wc_ufs(NULL, NULL, frame) of 4.14: the response in place */
+static int ufs_mtk_rpmb_mitee_get_cnt(struct ufs_hba *hba, u8 *frame)
+{
+	const struct ufs_mtk_rpmb_xfer xfer[] = {
+		{ true, frame, 1 },
+		{ false, frame, 1 },
+	};
+	int ret;
+
+	ret = ufs_mtk_rpmb_verify(hba, (void *)frame, RPMB_GET_WRITE_COUNTER,
+				  1, 1);
+	if (ret)
+		return ret;
+
+	return ufs_mtk_rpmb_cmd_seq(hba, xfer, ARRAY_SIZE(xfer));
+}
+
 /* rpmb_ioctl_ufs() of 4.14, the RPMB_IOCTL_SOTER_* commands */
 static long ufs_mtk_rpmb_ioctl(struct file *file, unsigned int cmd,
 			       unsigned long arg)
@@ -511,6 +546,8 @@ static long ufs_mtk_rpmb_ioctl(struct file *file, unsigned int cmd,
 
 	switch (cmd) {
 	case RPMB_IOCTL_SOTER_GET_CNT:
+		if (ufs_mtk_rpmb_mitee)
+			break;
 		ret = ufs_mtk_rpmb_soter_get_cnt(hba, &val);
 		if (!ret && copy_to_user(uarg, &val, sizeof(val)))
 			ret = -EFAULT;
@@ -544,6 +581,9 @@ static long ufs_mtk_rpmb_ioctl(struct file *file, unsigned int cmd,
 	}
 
 	switch (cmd) {
+	case RPMB_IOCTL_SOTER_GET_CNT:
+		ret = ufs_mtk_rpmb_mitee_get_cnt(hba, buf + sizeof(lsize));
+		break;
 	case RPMB_IOCTL_SOTER_WRITE_DATA:
 		ret = ufs_mtk_rpmb_soter_write(hba, buf + sizeof(lsize),
 					       nframes, RPMB_WRITE_DATA);
@@ -589,6 +629,7 @@ void ufshcd_mtk_rpmb_add(struct ufs_hba *hba)
 	if (ret)
 		goto err;
 
+	ufs_mtk_rpmb_detect_tee();
 	WRITE_ONCE(ufs_mtk_rpmb_hba, hba);
 	cdev_init(&ufs_mtk_rpmb_cdev, &ufs_mtk_rpmb_fops);
 	ret = cdev_add(&ufs_mtk_rpmb_cdev, devt, 1);
