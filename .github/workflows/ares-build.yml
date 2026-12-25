@@ -1,13 +1,13 @@
 name: ares full build
 on:
   push:
-    branches: [ares]
+    branches: [ares, pocof3gt]
     paths-ignore: ['.github/workflows/ares-conn.yml']
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: ares-build
+  group: ares-build-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   build:
