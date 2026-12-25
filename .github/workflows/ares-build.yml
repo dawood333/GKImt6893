@@ -95,3 +95,70 @@ jobs:
           name: ares-kernel
           path: ares-kernel.tar.gz
           retention-days: 14
+
+  pack:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: \${{ github.sha }}
+      - name: Tools
+        run: sudo apt-get update && sudo apt-get install -y device-tree-compiler
+      - uses: actions/download-artifact@v4
+        with:
+          name: ares-kernel
+          path: dl
+      - name: Pack recovery test images from this exact build
+        env:
+          GH_TOKEN: \${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir art stock out
+          tar -C art -xzf dl/ares-kernel.tar.gz
+          test -s art/boot/Image
+          test -s art/boot/mt6893.dtb
+          test -s art/boot/ares.dtbo
+          gh release download stock -R "$GITHUB_REPOSITORY" -p stock2.zip -D stock
+          unzip -q stock/stock2.zip boot_a.img -d stock
+          fdtoverlay -i art/boot/mt6893.dtb -o /tmp/merged.dtb art/boot/ares.dtbo
+          python3 .github/pack/pack.py stock/boot_a.img art .github/pack/recovery.modules.load out
+          cp stock/boot_a.img out/boot-original.img
+          (cd out && sha256sum *.img | tee SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ares-recovery-test
+          path: out/
+          retention-days: 14
+
+  dt-audit:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: \${{ github.sha }}
+      - name: Tools
+        run: sudo apt-get update && sudo apt-get install -y device-tree-compiler
+      - uses: actions/download-artifact@v4
+        with:
+          name: ares-kernel
+          path: dl
+      - name: Merge and audit this exact build's device tree
+        run: |
+          set -euo pipefail
+          mkdir art
+          tar -C art -xzf dl/ares-kernel.tar.gz
+          test -s art/boot/mt6893.dtb
+          test -s art/boot/ares.dtbo
+          fdtoverlay -i art/boot/mt6893.dtb -o port-merged.dtb art/boot/ares.dtbo
+          dtc -I dtb -O dts -o port-merged.dts port-merged.dtb
+          sha256sum art/boot/mt6893.dtb art/boot/ares.dtbo port-merged.dtb
+          echo "Merged tree generated; review it as a build artifact, not proof of device boot compatibility."
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ares-device-tree-audit
+          path: |
+            port-merged.dtb
+            port-merged.dts
+          retention-days: 14
