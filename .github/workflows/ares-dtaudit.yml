@@ -1,0 +1,40 @@
+name: ares device tree audit
+on:
+  push:
+    branches: [ares]
+    paths: ['.github/workflows/ares-dtaudit.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  dump:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Tools
+        run: sudo apt-get update && sudo apt-get install -y device-tree-compiler
+      - uses: actions/download-artifact@v4
+        with:
+          name: ares-kernel
+          run-id: 51699987975
+          github-token: ${{ github.token }}
+          path: dl
+      - name: Merge and print both device trees
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          mkdir art s && tar -C art -xzf dl/ares-kernel.tar.gz
+          gh release download stock -R "$GITHUB_REPOSITORY" -p stock.zip -p stock2.zip -D s
+          unzip -q s/stock.zip dtbo.img -d s && unzip -q s/stock2.zip boot_a.img -d s
+          python3 - <<'P'
+          import struct
+          b=open('s/boot_a.img','rb').read()
+          ks,_,rs=struct.unpack_from('<3I',b,8); pg,=struct.unpack_from('<I',b,36)
+          n,=struct.unpack_from('<I',b,1648); al=lambda x:(x+pg-1)//pg*pg
+          o=pg+al(ks)+al(rs); open('s/stock.dtb','wb').write(b[o:o+n])
+          d=open('s/dtbo.img','rb').read(); sz,off=struct.unpack_from('>2I',d,32)
+          open('s/stock.dtbo','wb').write(d[off:off+sz])
+          P
+          fdtoverlay -i s/stock.dtb -o stock-merged.dtb s/stock.dtbo
+          fdtoverlay -i art/boot/mt6893.dtb -o port-merged.dtb art/boot/ares.dtbo
+          for f in stock port; do echo "BEGIN_$f"; gzip -9c $f-merged.dtb | base64 -w 200; echo "END_$f"; done
