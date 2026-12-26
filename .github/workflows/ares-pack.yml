@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Tools
-        run: sudo apt-get update && sudo apt-get install -y device-tree-compiler avbtool openssl
+        run: sudo apt-get update && sudo apt-get install -y device-tree-compiler openssl
       - uses: actions/download-artifact@v4
         with:
           name: ares-kernel
@@ -37,8 +37,9 @@ jobs:
           dtc -q -I dtb -O dts /tmp/lk.dtb -o /dev/null
           python3 .github/pack/pack.py stock/boot_a.img art .github/pack/recovery.modules.load /tmp/boot.dtb out
           echo "8<-- same AVB footer shape as the stock image (own key; the bootloader is unlocked)"
+          curl -fsSL 'https://android.googlesource.com/platform/external/avb/+/refs/tags/android-14.0.0_r1/avbtool.py?format=TEXT' | base64 -d > /tmp/avbtool.py
           openssl genrsa -out /tmp/key.pem 4096
-          avbtool add_hash_footer --image out/boot-test.img --partition_name boot \
+          python3 /tmp/avbtool.py add_hash_footer --image out/boot-test.img --partition_name boot \
             --partition_size 134217728 --algorithm SHA256_RSA4096 --key /tmp/key.pem
           cp stock/boot_a.img out/boot-original.img
           (cd out && sha256sum *.img | tee SHA256SUMS)
