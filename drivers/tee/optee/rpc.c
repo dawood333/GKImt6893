@@ -142,7 +142,9 @@ static void handle_rpc_func_cmd_wq(struct optee *optee,
 
 	switch (arg->params[0].u.value.a) {
 	case OPTEE_RPC_NOTIFICATION_WAIT:
-		rc = optee_notif_wait(optee, arg->params[0].u.value.b, arg->params[0].u.value.c);
+		/* MiTEE predates the timeout and leaves value.c undefined */
+		rc = optee_notif_wait(optee, arg->params[0].u.value.b,
+				      optee->mitee ? 0 : arg->params[0].u.value.c);
 		if (rc)
 			goto bad;
 		break;
