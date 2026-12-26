@@ -30,4 +30,4 @@ jobs:
             -append "console=ttyAMA0 earlycon panic=-1" | tee qemu.log || true
           echo "8<-- summary"
           grep -E 'Linux version|Kernel panic|Unable to|Internal error|BUG:|Oops|Run /init|unable to mount' qemu.log | head -30
-          grep -q 'unable to mount root' qemu.log
+          grep -qi 'unable to mount root' qemu.log
