@@ -375,20 +375,24 @@ struct pkvm_hyp_vm *get_np_pkvm_hyp_vm(pkvm_handle_t handle)
 int __pkvm_reclaim_dying_guest_page(pkvm_handle_t handle, u64 pfn, u64 gfn, u8 order)
 {
 	struct pkvm_hyp_vm *hyp_vm;
-	int ret = -EINVAL;
+	int ret;
 
 	hyp_read_lock(&vm_table_lock);
 	hyp_vm = get_vm_by_handle(handle);
-	if (!hyp_vm || (hyp_vm->is_dying != PROTECTED_VM_DEAD))
-		goto unlock;
+	if (hyp_vm && hyp_vm->is_dying == PROTECTED_VM_DEAD)
+		hyp_refcount_inc(hyp_vm->refcount);
+	else
+		hyp_vm = NULL;
+	hyp_read_unlock(&vm_table_lock);
+
+	if (!hyp_vm)
+		return -EINVAL;
 
 	ret = __pkvm_host_reclaim_page(hyp_vm, pfn, gfn << PAGE_SHIFT, order);
-	if (ret)
-		goto unlock;
+	if (!ret)
+		drain_hyp_pool(&hyp_vm->pool, &hyp_vm->host_kvm->arch.pkvm.stage2_teardown_mc);
 
-	drain_hyp_pool(&hyp_vm->pool, &hyp_vm->host_kvm->arch.pkvm.stage2_teardown_mc);
-unlock:
-	hyp_read_unlock(&vm_table_lock);
+	put_pkvm_hyp_vm(hyp_vm);
 
 	return ret;
 }
@@ -490,6 +494,43 @@ void pkvm_put_hyp_vcpu(struct pkvm_hyp_vcpu *hyp_vcpu)
 struct pkvm_hyp_vcpu *pkvm_get_loaded_hyp_vcpu(void)
 {
 	return __this_cpu_read(loaded_hyp_vcpu);
+}
+
+static struct pkvm_hyp_vm *pkvm_get_loaded_hyp_vm(struct kvm_vcpu *vcpu)
+{
+	struct pkvm_hyp_vcpu *hyp_vcpu = pkvm_get_loaded_hyp_vcpu();
+
+	if (hyp_vcpu &&
+	    (vcpu == &hyp_vcpu->vcpu || vcpu == hyp_vcpu->host_vcpu))
+		return pkvm_hyp_vcpu_to_hyp_vm(hyp_vcpu);
+
+	return NULL;
+}
+
+/*
+ * A loaded vCPU's VM is the hyp VM. An unloaded host vCPU's is mapped at
+ * EL2 only while pinned, so it's read once and pinned; the pin fails for
+ * memory the host isn't sharing.
+ */
+struct kvm *pkvm_vcpu_get_kvm(struct kvm_vcpu *vcpu)
+{
+	struct pkvm_hyp_vm *hyp_vm = pkvm_get_loaded_hyp_vm(vcpu);
+	struct kvm *kvm;
+
+	if (hyp_vm)
+		return &hyp_vm->kvm;
+
+	kvm = kern_hyp_va(READ_ONCE(vcpu->kvm));
+	if (hyp_pin_shared_mem(kvm, kvm + 1))
+		return NULL;
+
+	return kvm;
+}
+
+void pkvm_vcpu_put_kvm(struct kvm_vcpu *vcpu, struct kvm *kvm)
+{
+	if (kvm && !pkvm_get_loaded_hyp_vm(vcpu))
+		hyp_unpin_shared_mem(kvm, kvm + 1);
 }
 
 static void pkvm_init_features_from_host(struct pkvm_hyp_vm *hyp_vm, const struct kvm *host_kvm)
@@ -1064,11 +1105,11 @@ int __pkvm_start_teardown_vm(pkvm_handle_t handle)
 	if (!hyp_vm) {
 		ret = -ENOENT;
 		goto unlock;
-	} else if (WARN_ON(hyp_refcount_get(hyp_vm->refcount))) {
-		ret = -EBUSY;
-		goto unlock;
 	} else if (hyp_vm->is_dying) {
 		ret = -EINVAL;
+		goto unlock;
+	} else if (WARN_ON(hyp_refcount_get_acquire(hyp_vm->refcount))) {
+		ret = -EBUSY;
 		goto unlock;
 	}
 
@@ -1108,7 +1149,8 @@ int __pkvm_finalize_teardown_vm(pkvm_handle_t handle)
 	if (!hyp_vm) {
 		err = -ENOENT;
 		goto err_unlock;
-	} else if (hyp_vm->is_dying != PROTECTED_VM_DEAD) {
+	} else if (hyp_vm->is_dying != PROTECTED_VM_DEAD ||
+		   hyp_refcount_get_acquire(hyp_vm->refcount)) {
 		err = -EBUSY;
 		goto err_unlock;
 	}
