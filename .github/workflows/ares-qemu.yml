@@ -25,7 +25,7 @@ jobs:
           mkdir art && tar -C art -xzf ares-kernel.tar.gz
           # No MT6893 here: this only shows whether the kernel itself gets
           # through early boot. It should end at "unable to mount root".
-          timeout 300 qemu-system-aarch64 -M virt,gic-version=3 -cpu max -smp 4 -m 2G \
+          timeout 300 qemu-system-aarch64 -M virt,gic-version=3,virtualization=on -cpu max -smp 4 -m 2G \
             -nographic -no-reboot -kernel art/boot/Image \
             -append "console=ttyAMA0 earlycon panic=-1" | tee qemu.log || true
           echo "8<-- summary"
