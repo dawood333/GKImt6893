@@ -16,7 +16,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: ares-kernel
-          run-id: 51913873360
+          run-id: 51959387846
           github-token: ${{ github.token }}
           path: dl
       - name: Pack
