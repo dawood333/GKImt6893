@@ -31,6 +31,17 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y clang lld llvm flex bison libssl-dev libelf-dev bc cpio zstd kmod
+      - name: Android clang (the compiler of the agate build that boots)
+        run: |
+          set -e
+          mkdir -p "$HOME/clang"
+          base=https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive
+          for ref in mirror-goog-main-llvm-toolchain-source main main-kernel-2025 main-kernel-build-2024; do
+            if curl -fsSL --retry 3 "$base/refs/heads/$ref/clang-r547379.tar.gz" -o /tmp/clang.tar.gz &&
+               tar -C "$HOME/clang" -xzf /tmp/clang.tar.gz && [ -x "$HOME/clang/bin/clang" ]; then break; fi
+          done
+          "$HOME/clang/bin/clang" --version
+          echo "$HOME/clang/bin" >> "$GITHUB_PATH"
       - name: Build Image, modules and device trees
         working-directory: kernel
         run: |
