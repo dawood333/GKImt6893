@@ -1,0 +1,33 @@
+name: ares qemu smoke test
+on:
+  push:
+    branches: [ares]
+    paths: ['.github/workflows/ares-qemu.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  boot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ares-kernel
+          run-id: 51993410340
+          github-token: ${{ github.token }}
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-system-arm
+      - name: Boot the Image on a generic arm64 machine
+        run: |
+          mkdir art && tar -C art -xzf ares-kernel.tar.gz
+          # No MT6893 here: this only shows whether the kernel itself gets
+          # through early boot. It should end at "unable to mount root".
+          timeout 300 qemu-system-aarch64 -M virt,gic-version=3 -cpu max -smp 4 -m 2G \
+            -nographic -no-reboot -kernel art/boot/Image \
+            -append "console=ttyAMA0 earlycon panic=-1" | tee qemu.log || true
+          echo "8<-- summary"
+          grep -E 'Linux version|Kernel panic|Unable to|Internal error|BUG:|Oops|Run /init|unable to mount' qemu.log | head -30
+          grep -q 'unable to mount root' qemu.log
