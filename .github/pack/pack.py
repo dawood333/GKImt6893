@@ -46,6 +46,7 @@ kernel = gzip.compress(open(art+'/boot/Image','rb').read(), 9, mtime=0)
 newrd = ramdisk + gzip.compress(bytes(cpio), 9, mtime=0)
 dtb = open(dtbfile,'rb').read()
 cmd = b[64:576].split(b'\0')[0] + b' android_arch_task_struct_size=512'
+cmd = (cmd + b' ' + os.environ.get('EXTRA_CMDLINE', '').encode()).rstrip()
 assert len(cmd) < 512
 h = bytearray(b[:pg])
 struct.pack_into('<I',h,8,len(kernel)); struct.pack_into('<I',h,16,len(newrd))

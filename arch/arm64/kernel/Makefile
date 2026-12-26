@@ -85,3 +85,4 @@ endif
 
 # for cleaning
 subdir- += vdso vdso32
+obj-y					+= ares_ramlog.o

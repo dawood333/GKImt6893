@@ -41,6 +41,13 @@ jobs:
           openssl genrsa -out /tmp/key.pem 4096
           python3 /tmp/avbtool.py add_hash_footer --image out/boot-test.img --partition_name boot \
             --partition_size 134217728 --algorithm SHA256_RSA4096 --key /tmp/key.pem
+          echo "8<-- diagnostic image: kernel log goes to the installed kernel's pstore"
+          mkdir diag
+          EXTRA_CMDLINE="ares_ramlog=0x480df000,0x40000 initcall_blacklist=ramoops_init ignore_loglevel initcall_debug" \
+            python3 .github/pack/pack.py stock/boot_a.img art .github/pack/recovery.modules.load /tmp/boot.dtb diag
+          python3 /tmp/avbtool.py add_hash_footer --image diag/boot-test.img --partition_name boot \
+            --partition_size 134217728 --algorithm SHA256_RSA4096 --key /tmp/key.pem
+          mv diag/boot-test.img out/boot-diag.img
           cp stock/boot_a.img out/boot-original.img
           (cd out && sha256sum *.img | tee SHA256SUMS)
       - uses: actions/upload-artifact@v4
