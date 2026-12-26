@@ -28,6 +28,22 @@ jobs:
           tar -C art -xzf dl/ares-kernel.tar.gz
           gh release download stock -R "$GITHUB_REPOSITORY" -p stock2.zip -D stock
           unzip -q stock/stock2.zip boot_a.img dtbo.img -d stock
+          echo "8<-- kernel config: ours against the agate 6.12 kernel known to boot"
+          python3 - <<'PY'
+          import zlib
+          def cfg(text):
+              out = {}
+              for l in text.splitlines():
+                  if l.startswith('CONFIG_'): k, v = l.split('=', 1); out[k] = v
+                  elif l.startswith('# CONFIG_'): out[l.split()[1]] = 'n'
+              return out
+          img = open('art/boot/Image', 'rb').read()
+          ours = cfg(zlib.decompressobj(31).decompress(img[img.index(b'IKCFG_ST') + 8:]).decode())
+          ref = cfg(open('.github/pack/agate-working.config').read())
+          diff = [k for k in sorted(set(ours) | set(ref)) if ours.get(k, 'n') != ref.get(k, 'n')]
+          print('CFGDIFF total', len(diff))
+          for k in diff: print('CFGDIFF', k, 'ours=' + ours.get(k, 'n'), 'agate=' + ref.get(k, 'n'))
+          PY
           echo "8<-- the board description goes into boot.img itself"
           fdtoverlay -i art/boot/mt6893.dtb -o /tmp/merged.dtb art/boot/ares.dtbo
           python3 .github/pack/sink.py /tmp/merged.dtb stock/dtbo.img /tmp/boot.dtb /tmp/stock.dtbo
