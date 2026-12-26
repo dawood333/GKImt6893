@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-# pack.py <stock boot.img> <dir with boot/ and lib/modules/ from CI> <recovery module list> <out dir>
+# pack.py <stock boot.img> <dir with boot/ and lib/modules/ from CI> <recovery module list> <boot dtb> <out dir>
 import sys, struct, gzip, hashlib, os, glob
-stock, art, lst, out = sys.argv[1:]
+stock, art, lst, dtbfile, out = sys.argv[1:]
 b = open(stock,'rb').read()
 ks,ka,rs,ra,ss,sa,ta,pg,hv,osv = struct.unpack_from('<10I', b, 8)
 assert b[:8]==b'ANDROID!' and hv==2 and ss==0
@@ -44,7 +44,7 @@ for n,d in files.items(): entry('lib/modules/'+n, 0o100644, d)
 entry('TRAILER!!!',0)
 kernel = gzip.compress(open(art+'/boot/Image','rb').read(), 9, mtime=0)
 newrd = ramdisk + gzip.compress(bytes(cpio), 9, mtime=0)
-dtb = open(art+'/boot/mt6893.dtb','rb').read()
+dtb = open(dtbfile,'rb').read()
 cmd = b[64:576].split(b'\0')[0] + b' android_arch_task_struct_size=512'
 assert len(cmd) < 512
 h = bytearray(b[:pg])
@@ -56,7 +56,4 @@ h[576:608] = sha.digest().ljust(32,b'\0')
 img = bytes(h) + b''.join(p.ljust(al(len(p)),b'\0') for p in (kernel,newrd,dtb))
 assert len(img) <= 134217728, len(img)
 open(out+'/boot-test.img','wb').write(img)
-o = open(art+'/boot/ares.dtbo','rb').read()
-t = struct.pack('>8I',0xd7b7ab1e,64+len(o),32,32,1,32,pg,0) + struct.pack('>8I',len(o),64,0,0,0,0,0,0) + o
-open(out+'/dtbo-test.img','wb').write(t)
 print('boot',len(img),'modules',len(need),'load',len(want),'missing',missing)

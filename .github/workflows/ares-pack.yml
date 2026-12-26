@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Tools
-        run: sudo apt-get update && sudo apt-get install -y device-tree-compiler
+        run: sudo apt-get update && sudo apt-get install -y device-tree-compiler avbtool openssl
       - uses: actions/download-artifact@v4
         with:
           name: ares-kernel
@@ -27,10 +27,19 @@ jobs:
           mkdir art stock out
           tar -C art -xzf dl/ares-kernel.tar.gz
           gh release download stock -R "$GITHUB_REPOSITORY" -p stock2.zip -D stock
-          unzip -q stock/stock2.zip boot_a.img -d stock
-          echo "8<-- the overlay must apply to the base tree"
+          unzip -q stock/stock2.zip boot_a.img dtbo.img -d stock
+          echo "8<-- the board description goes into boot.img itself"
           fdtoverlay -i art/boot/mt6893.dtb -o /tmp/merged.dtb art/boot/ares.dtbo
-          python3 .github/pack/pack.py stock/boot_a.img art .github/pack/recovery.modules.load out
+          python3 .github/pack/sink.py /tmp/merged.dtb stock/dtbo.img /tmp/boot.dtb /tmp/stock.dtbo
+          echo "8<-- what LK does at boot: stock overlay on top"
+          fdtoverlay -i /tmp/boot.dtb -o /tmp/lk.dtb /tmp/stock.dtbo
+          PYTHONPATH=.github/pack python3 .github/pack/verify.py /tmp/boot.dtb /tmp/lk.dtb
+          dtc -q -I dtb -O dts /tmp/lk.dtb -o /dev/null
+          python3 .github/pack/pack.py stock/boot_a.img art .github/pack/recovery.modules.load /tmp/boot.dtb out
+          echo "8<-- same AVB footer shape as the stock image (own key; the bootloader is unlocked)"
+          openssl genrsa -out /tmp/key.pem 4096
+          avbtool add_hash_footer --image out/boot-test.img --partition_name boot \
+            --partition_size 134217728 --algorithm SHA256_RSA4096 --key /tmp/key.pem
           cp stock/boot_a.img out/boot-original.img
           (cd out && sha256sum *.img | tee SHA256SUMS)
       - uses: actions/upload-artifact@v4
